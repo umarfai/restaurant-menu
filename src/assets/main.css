@@ -1,0 +1,127 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ===== DODO PIZZA DESIGN SYSTEM ===== */
+  :root {
+    /* Dodo: светло-серый фон страницы */
+    --background: 220 14% 96%;
+    /* Карточки — белые */
+    --card: 0 0% 100%;
+    --card-foreground: 220 15% 12%;
+    /* Основной текст — почти чёрный */
+    --foreground: 220 15% 12%;
+    /* Акцент — фирменный оранжевый Dodo #FF5C00 */
+    --primary: 22 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    /* Вторичные элементы */
+    --secondary: 220 14% 92%;
+    --secondary-foreground: 220 15% 30%;
+    --muted: 220 14% 92%;
+    --muted-foreground: 220 10% 50%;
+    --accent: 22 100% 50%;
+    --accent-foreground: 0 0% 100%;
+    /* Опасные действия — красный */
+    --destructive: 0 84% 56%;
+    --destructive-foreground: 0 0% 100%;
+    /* Бордеры очень лёгкие */
+    --border: 220 13% 88%;
+    --input: 220 13% 88%;
+    --ring: 22 100% 50%;
+    /* Скругления как у Dodo */
+    --radius: 1rem;
+  }
+
+  .dark {
+    --background: 220 20% 8%;
+    --foreground: 0 0% 95%;
+    --card: 220 18% 13%;
+    --card-foreground: 0 0% 95%;
+    --primary: 22 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 18% 18%;
+    --secondary-foreground: 0 0% 80%;
+    --muted: 220 18% 18%;
+    --muted-foreground: 220 10% 55%;
+    --accent: 22 100% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 18% 22%;
+    --input: 220 18% 22%;
+    --ring: 22 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  /* Кнопка «В корзину» — фирменная Dodo */
+  .btn-dodo {
+    @apply bg-primary text-white font-semibold rounded-full px-5 py-2.5
+           transition-all duration-200 active:scale-95
+           hover:brightness-110 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
+  }
+
+  /* Карточка продукта как у Dodo */
+  .pizza-card {
+    @apply bg-card rounded-2xl overflow-hidden cursor-pointer
+           transition-all duration-200 hover:-translate-y-1 hover:shadow-lg;
+  }
+
+  /* Бейдж «Хит», «Новинка», «Обновили», «Выгодно» */
+  .badge-hit {
+    @apply bg-primary text-white;
+  }
+
+  .badge-new {
+    @apply bg-green-500 text-white;
+  }
+
+  .badge-updated {
+    @apply bg-blue-500 text-white;
+  }
+
+  .badge-promo {
+    @apply bg-yellow-500 text-white;
+  }
+
+  /* Горизонтальная навигация категорий (Dodo-стиль) */
+  .cat-nav-item {
+    @apply px-4 py-2 rounded-full text-sm font-medium
+           text-muted-foreground transition-all duration-150
+           bg-card border border-border
+           hover:text-foreground hover:border-foreground cursor-pointer;
+  }
+
+  .cat-nav-item.active {
+    @apply bg-dodo-orange border-dodo-orange text-white font-semibold;
+  }
+
+  /* Скроллбар тонкий */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+  }
+}
