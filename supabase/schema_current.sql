@@ -1,0 +1,279 @@
+-- ============================================================
+-- Актуальная схема живой БД (снимок, только документация)
+-- Снято через Supabase MCP: 2026-12-13
+--
+-- НЕ ЗАПУСКАТЬ. Файл описывает, что есть в базе сейчас.
+-- Изменения БД — только новыми файлами supabase/YYYY_MM_DD_название.sql,
+-- после миграции обновить этот файл.
+--
+-- Политики без "to ..." действуют для всех ролей (public).
+-- Storage-бакетов нет. Представлений нет.
+-- ============================================================
+
+
+-- ── profiles ───────────────────────────────────────────────
+create table public.profiles (
+  id         uuid        primary key references auth.users(id) on delete cascade,
+  full_name  text        not null default '',
+  role       text        not null default 'user' check (role in ('user', 'admin')),
+  avatar_url text,
+  created_at timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+
+create policy "Profiles viewable by owner" on public.profiles
+  for select using (auth.uid() = id);
+create policy "Profiles insertable by auth" on public.profiles
+  for insert with check (auth.uid() = id);
+create policy "Profiles updatable by owner" on public.profiles
+  for update using (auth.uid() = id);
+
+
+-- ── categories ─────────────────────────────────────────────
+create table public.categories (
+  id         serial      primary key,
+  name       text        not null unique,
+  slug       text        not null unique,
+  sort_order integer     not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table public.categories enable row level security;
+
+create policy "Categories: public read" on public.categories
+  for select using (true);
+create policy "Categories: admin write" on public.categories
+  for all
+  using (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'))
+  with check (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'));
+
+
+-- ── products ───────────────────────────────────────────────
+create table public.products (
+  id          uuid        primary key default gen_random_uuid(),
+  name        text        not null,
+  description text        not null default '',
+  price       numeric     not null check (price >= 0),
+  category    text        not null default '',   -- имя категории (не FK)
+  brand       text        not null default '',
+  image_url   text        not null default '',
+  stock       integer     not null default 0 check (stock >= 0),
+  rating      numeric     not null default 0 check (rating >= 0 and rating <= 5),
+  created_at  timestamptz not null default now(),
+  badge       text        check (badge in ('хит', 'новинка', 'обновили', 'выгодно')),
+  is_active   boolean     not null default true
+);
+create unique index products_name_category_unique on public.products (name, category);
+alter table public.products enable row level security;
+
+create policy "Products viewable by everyone" on public.products
+  for select using (true);
+create policy "Products manageable by admin" on public.products
+  for all
+  using (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'));
+
+
+-- ── home_stories ───────────────────────────────────────────
+create table public.home_stories (
+  id         uuid        primary key default gen_random_uuid(),
+  title      text        not null,
+  subtitle   text        not null default '',
+  image      text        not null default '',
+  category   text        not null default 'Пиццы',
+  is_active  boolean     not null default true,
+  sort_order integer     not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table public.home_stories enable row level security;
+
+create policy "Home stories: public read" on public.home_stories
+  for select using (is_active = true);
+create policy "Home stories: admin write" on public.home_stories
+  for all
+  using (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'));
+
+
+-- ── website_settings ───────────────────────────────────────
+create table public.website_settings (
+  setting_key   text        primary key,
+  setting_value jsonb       not null default '{}'::jsonb,
+  updated_at    timestamptz not null default now()
+);
+alter table public.website_settings enable row level security;
+
+create policy "Website settings: public read" on public.website_settings
+  for select using (true);
+create policy "Website settings: admin write" on public.website_settings
+  for all
+  using (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'));
+
+
+-- ── carts ──────────────────────────────────────────────────
+-- Корзина хранится одним jsonb-массивом, таблицы cart_items нет.
+create table public.carts (
+  id         uuid        primary key default gen_random_uuid(),
+  user_id    uuid        not null unique references auth.users(id) on delete cascade,
+  items      jsonb       not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.carts enable row level security;
+
+create policy "Cart viewable by owner" on public.carts
+  for select using (auth.uid() = user_id);
+create policy "Cart modifiable by owner" on public.carts
+  for all using (auth.uid() = user_id);
+
+
+-- ── wishlist ───────────────────────────────────────────────
+create table public.wishlist (
+  id         uuid        primary key default gen_random_uuid(),
+  user_id    uuid        not null references auth.users(id) on delete cascade,
+  product_id uuid        not null references public.products(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (user_id, product_id)
+);
+alter table public.wishlist enable row level security;
+
+create policy "Wishlist viewable by owner" on public.wishlist
+  for select using (auth.uid() = user_id);
+create policy "Wishlist modifiable by owner" on public.wishlist
+  for all using (auth.uid() = user_id);
+
+
+-- ── orders ─────────────────────────────────────────────────
+-- Состав заказа — jsonb-массив [{product_id, name, price, quantity}],
+-- таблицы order_items нет.
+create table public.orders (
+  id             uuid        primary key default gen_random_uuid(),
+  user_id        uuid        not null references auth.users(id) on delete cascade,
+  items          jsonb       not null default '[]'::jsonb,
+  total          numeric     not null check (total >= 0),
+  status         text        not null default 'pending'
+                   check (status in ('pending', 'processing', 'shipped', 'delivered', 'cancelled')),
+  address        text        not null default '',
+  payment_method text        not null default 'card',
+  created_at     timestamptz not null default now()
+);
+alter table public.orders enable row level security;
+
+create policy "Orders viewable by owner" on public.orders
+  for select using (auth.uid() = user_id);
+create policy "Orders insertable by owner" on public.orders
+  for insert with check (auth.uid() = user_id);
+create policy "Orders viewable by admin" on public.orders
+  for select
+  using (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'));
+-- Политик update/delete нет: отмена — только через RPC cancel_order.
+
+
+-- ============================================================
+-- Функции
+-- ============================================================
+
+-- Создаёт профиль при регистрации (триггер на auth.users).
+-- EXECUTE: PUBLIC. search_path не задан.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+as $$
+begin
+  insert into public.profiles (id, full_name)
+  values (new.id, coalesce(new.raw_user_meta_data->>'full_name', ''))
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+-- Запрещает менять role всем, кроме админов (SEC-1). EXECUTE: PUBLIC.
+create or replace function public.prevent_role_change()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+begin
+  if new.role is distinct from old.role
+     and auth.uid() is not null
+     and not exists (
+       select 1 from public.profiles
+       where id = auth.uid() and role = 'admin'
+     )
+  then
+    raise exception 'Нельзя менять роль пользователя';
+  end if;
+  return new;
+end;
+$$;
+
+-- Отмена своего заказа в статусе pending (ORD-1).
+-- EXECUTE: authenticated (PUBLIC отозван).
+create or replace function public.cancel_order(p_order_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+begin
+  update public.orders
+     set status = 'cancelled'
+   where id = p_order_id
+     and user_id = auth.uid()
+     and status = 'pending';
+
+  if not found then
+    raise exception 'Заказ нельзя отменить';
+  end if;
+end;
+$$;
+
+-- Служебная функция Supabase: включает RLS на новых таблицах public.
+-- Используется event trigger "ensure_rls" (ddl_command_end). EXECUTE: PUBLIC.
+create or replace function public.rls_auto_enable()
+returns event_trigger
+language plpgsql
+security definer
+set search_path to 'pg_catalog'
+as $$
+declare
+  cmd record;
+begin
+  for cmd in
+    select *
+    from pg_event_trigger_ddl_commands()
+    where command_tag in ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')
+      and object_type in ('table', 'partitioned table')
+  loop
+    if cmd.schema_name is not null and cmd.schema_name in ('public')
+       and cmd.schema_name not in ('pg_catalog', 'information_schema')
+       and cmd.schema_name not like 'pg_toast%'
+       and cmd.schema_name not like 'pg_temp%' then
+      begin
+        execute format('alter table if exists %s enable row level security', cmd.object_identity);
+        raise log 'rls_auto_enable: enabled RLS on %', cmd.object_identity;
+      exception
+        when others then
+          raise log 'rls_auto_enable: failed to enable RLS on %', cmd.object_identity;
+      end;
+    else
+      raise log 'rls_auto_enable: skip % (either system schema or not in enforced list: %.)', cmd.object_identity, cmd.schema_name;
+    end if;
+  end loop;
+end;
+$$;
+
+
+-- ============================================================
+-- Триггеры
+-- ============================================================
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+create trigger protect_profile_role
+  before update on public.profiles
+  for each row execute function public.prevent_role_change();
+
+create event trigger ensure_rls
+  on ddl_command_end
+  execute function public.rls_auto_enable();

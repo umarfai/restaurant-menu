@@ -13,7 +13,7 @@
 
 ## SEC-1. Защита роли admin
 
-**Статус:** нужен SQL — пользователь запускает `supabase/2026_12_13_protect_profile_role.sql`.
+**Статус:** готово (миграция `2026_12_13_protect_profile_role.sql` применена, проверено в SEC-2).
 
 **Проблема:** политика `Profiles: owner can update` позволяла пользователю
 поставить себе `role = 'admin'`.
@@ -27,7 +27,7 @@
 
 ## SEC-2. Актуальная схема БД
 
-**Статус:** ожидает. **Зависит от:** TOOL-1.
+**Статус:** готово. **Зависит от:** TOOL-1.
 
 **Проблема:** `supabase/schema.sql` не совпадает с живой базой
 (например, `orders` в живой БД имеет `items jsonb`, `address`, `payment_method`,
@@ -96,3 +96,75 @@ security definer (search_path, grant), валидацию форм (zod), XSS (`
 загрузку файлов в Storage.
 
 **Критерии приёмки:** все найденные проблемы исправлены или вынесены в новые задачи.
+
+---
+
+## Итоги SEC-2: расхождения и проблемы
+
+Снимок живой БД: `supabase/schema_current.sql` (2026-12-13).
+
+### Расхождения `schema.sql` с живой БД
+
+| Что | `schema.sql` | Живая БД |
+|---|---|---|
+| `orders` | `delivery_addr`, `phone`, `notes`, `updated_at`, `total int`, статусы `new/confirmed/cooking/delivery` | `items jsonb`, `address`, `payment_method`, `total numeric`, статусы `pending/processing/shipped/delivered/cancelled` |
+| `order_items` | есть | нет (состав в `orders.items`) |
+| `cart_items` | есть | нет (`carts.items jsonb`) |
+| `products.price` | `int` в копейках, `> 0` | `numeric`, `>= 0` |
+| `products` чтение | только `is_active = true` | всем все товары (`true`) |
+| `orders` для админа | `for all` | только `select` |
+| Функции | `handle_new_user` | + `prevent_role_change`, `cancel_order`, `rls_auto_enable` |
+| Триггеры | `on_auth_user_created` | + `protect_profile_role`, event trigger `ensure_rls` |
+
+### Проблемы RLS и безопасности
+
+Уже покрыты задачами:
+- цены и сумма заказа приходят из браузера (`Orders insertable by owner`) — SEC-3;
+- админ не может читать все профили, проверка админа скопирована в 5 политик — SEC-4.
+
+Новые — SEC-6 и SEC-7 ниже.
+
+---
+
+## SEC-6. Исправить политики RLS по итогам SEC-2
+
+**Статус:** ожидает. **Зависит от:** SEC-4 (использовать `is_admin()`).
+
+**Проблемы:**
+- у `orders` нет политики `update` для админа — админ не может менять статус (нужно для ADM-2);
+- `Products viewable by everyone` (`using (true)`) показывает всем скрытые товары
+  (`is_active = false`);
+- `Profiles insertable by auth` позволяет вставить свой профиль с `role = 'admin'`,
+  если профиля ещё нет (триггер `protect_profile_role` срабатывает только на `update`);
+- нет индексов на `orders.user_id` и `wishlist.product_id`.
+
+**Сделать** (миграция `supabase/YYYY_MM_DD_rls_fixes.sql`):
+- политика: админ может `update` в `orders`;
+- чтение товаров: `is_active = true or is_admin()`;
+- `prevent_role_change` вешать и на `insert` (новый профиль только с `role = 'user'`, кроме админа);
+- индексы `orders(user_id)`, `wishlist(product_id)`;
+- обновить `schema_current.sql`.
+
+**Критерии приёмки:**
+- админ меняет статус заказа, обычный пользователь — нет;
+- гость не видит товары с `is_active = false`, админ видит;
+- `insert into profiles (id, role) values (auth.uid(), 'admin')` от обычного пользователя отклоняется.
+
+---
+
+## SEC-7. Права на функции и настройки Auth
+
+**Статус:** ожидает.
+
+**Проблемы** (Supabase advisors):
+- `handle_new_user` без `set search_path`;
+- `handle_new_user`, `prevent_role_change`, `rls_auto_enable` — `security definer`
+  с `EXECUTE` для `PUBLIC` (`anon`, `authenticated`);
+- в Auth выключена защита от утёкших паролей (Leaked Password Protection).
+
+**Сделать:**
+- миграция: `alter function public.handle_new_user() set search_path = public`;
+  `revoke execute ... from public, anon, authenticated` для трёх функций;
+- пользователь включает Leaked Password Protection в Dashboard → Authentication.
+
+**Критерии приёмки:** `get_advisors (security)` не показывает эти предупреждения.
