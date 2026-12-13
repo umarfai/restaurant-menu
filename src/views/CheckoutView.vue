@@ -66,7 +66,7 @@ const onSubmit = handleSubmit(async (values) => {
 
     clearCart();
     toast({ title: "Заказ оформлен!", description: "Спасибо за покупку" });
-    router.push({ name: "profile" });
+    router.push({ name: "orders" });
   } catch (err) {
     toast({
       title: "Ошибка оформления",
