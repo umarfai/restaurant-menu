@@ -48,21 +48,17 @@ const onSubmit = handleSubmit(async (values) => {
   submitting.value = true;
 
   try {
-    const { error } = await supabase.from("orders").insert({
-      user_id: user.value.id,
-      items: items.map((i) => ({
+    // Цены и сумму считает сервер (RPC create_order), отправляем только id и количество
+    const { error } = await supabase.rpc("create_order", {
+      p_items: items.map((i) => ({
         product_id: i.product_id,
-        name: i.name,
-        price: i.price,
         quantity: i.quantity,
       })),
-      total: total,
-      address: `${values.address}, ${values.city}, ${values.postal_code}`,
-      payment_method: values.payment_method,
-      status: "pending",
+      p_address: `${values.address}, ${values.city}, ${values.postal_code}`,
+      p_payment_method: values.payment_method,
     });
 
-    if (error) throw error;
+    if (error) throw new Error(error.message);
 
     clearCart();
     toast({ title: "Заказ оформлен!", description: "Спасибо за покупку" });
