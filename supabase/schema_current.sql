@@ -1,6 +1,6 @@
 -- ============================================================
 -- Актуальная схема живой БД (снимок, только документация)
--- Снято через Supabase MCP: 2026-12-13
+-- Снято через Supabase MCP: 2026-12-13, обновлено 2026-12-14 (SEC-4)
 --
 -- НЕ ЗАПУСКАТЬ. Файл описывает, что есть в базе сейчас.
 -- Изменения БД — только новыми файлами supabase/YYYY_MM_DD_название.sql,
@@ -27,6 +27,8 @@ create policy "Profiles insertable by auth" on public.profiles
   for insert with check (auth.uid() = id);
 create policy "Profiles updatable by owner" on public.profiles
   for update using (auth.uid() = id);
+create policy "Profiles viewable by admin" on public.profiles
+  for select using (public.is_admin());
 
 
 -- ── categories ─────────────────────────────────────────────
@@ -43,8 +45,8 @@ create policy "Categories: public read" on public.categories
   for select using (true);
 create policy "Categories: admin write" on public.categories
   for all
-  using (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'))
-  with check (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'));
+  using (public.is_admin())
+  with check (public.is_admin());
 
 
 -- ── products ───────────────────────────────────────────────
@@ -69,7 +71,8 @@ create policy "Products viewable by everyone" on public.products
   for select using (true);
 create policy "Products manageable by admin" on public.products
   for all
-  using (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'));
+  using (public.is_admin())
+  with check (public.is_admin());
 
 
 -- ── home_stories ───────────────────────────────────────────
@@ -89,7 +92,8 @@ create policy "Home stories: public read" on public.home_stories
   for select using (is_active = true);
 create policy "Home stories: admin write" on public.home_stories
   for all
-  using (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'));
+  using (public.is_admin())
+  with check (public.is_admin());
 
 
 -- ── website_settings ───────────────────────────────────────
@@ -104,7 +108,8 @@ create policy "Website settings: public read" on public.website_settings
   for select using (true);
 create policy "Website settings: admin write" on public.website_settings
   for all
-  using (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'));
+  using (public.is_admin())
+  with check (public.is_admin());
 
 
 -- ── carts ──────────────────────────────────────────────────
@@ -159,7 +164,7 @@ create policy "Orders viewable by owner" on public.orders
   for select using (auth.uid() = user_id);
 create policy "Orders viewable by admin" on public.orders
   for select
-  using (exists (select 1 from profiles where profiles.id = auth.uid() and profiles.role = 'admin'));
+  using (public.is_admin());
 -- Политик insert/update/delete нет, у anon и authenticated нет прав insert/update/delete.
 -- Создание — только через RPC create_order (SEC-3), отмена — через RPC cancel_order.
 
@@ -193,15 +198,27 @@ as $$
 begin
   if new.role is distinct from old.role
      and auth.uid() is not null
-     and not exists (
-       select 1 from public.profiles
-       where id = auth.uid() and role = 'admin'
-     )
+     and not public.is_admin()
   then
     raise exception 'Нельзя менять роль пользователя';
   end if;
   return new;
 end;
+$$;
+
+-- Текущий пользователь — админ? Используется во всех админ-политиках (SEC-4).
+-- EXECUTE: anon, authenticated (PUBLIC отозван).
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'admin'
+  );
 $$;
 
 -- Отмена своего заказа в статусе pending (ORD-1).
