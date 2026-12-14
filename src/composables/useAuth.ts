@@ -13,11 +13,7 @@ export function useAuth() {
   const isAdmin = computed(() => currentUser.value?.role === "admin");
 
   async function fetchProfile(userId: string): Promise<void> {
-    const { data } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", userId)
-      .single();
+    const { data } = await supabase.from("profiles").select("*").eq("id", userId).single();
 
     if (data) {
       const {
@@ -64,11 +60,7 @@ export function useAuth() {
     if (error) throw error;
   }
 
-  async function register(
-    email: string,
-    password: string,
-    fullName: string
-  ): Promise<void> {
+  async function register(email: string, password: string, fullName: string): Promise<void> {
     // Сначала разлогиниваемся, чтобы убрать битую сессию из памяти SDK
     try {
       await supabase.auth.signOut({ scope: "local" });
@@ -105,10 +97,7 @@ export function useAuth() {
 
   async function updateProfile(data: { full_name?: string }): Promise<void> {
     if (!currentUser.value) return;
-    const { error } = await supabase
-      .from("profiles")
-      .update(data)
-      .eq("id", currentUser.value.id);
+    const { error } = await supabase.from("profiles").update(data).eq("id", currentUser.value.id);
     if (error) throw error;
     if (data.full_name && currentUser.value) {
       currentUser.value.full_name = data.full_name;
@@ -125,6 +114,5 @@ export function useAuth() {
     register,
     logout,
     updateProfile,
-    
   };
 }

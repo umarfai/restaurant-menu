@@ -69,19 +69,16 @@ const filters = computed<Filters>(() => ({
   max_price: undefined,
 }));
 
-const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-  useProducts(filters);
+const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useProducts(filters);
 
-const products = computed(
-  () => data.value?.pages.flatMap((p) => p.products) ?? []
-);
+const products = computed(() => data.value?.pages.flatMap((p) => p.products) ?? []);
 
 watch(
   () => route.query,
   (q) => {
     activeCategory.value = (q.category as string) || "Все";
     searchQuery.value = (q.search as string) ?? "";
-  }
+  },
 );
 
 function selectCategory(cat: string): void {
@@ -100,29 +97,19 @@ function selectCategory(cat: string): void {
       <section v-if="stories.length > 0" class="mt-5">
         <div class="mb-3 flex items-center justify-between">
           <div>
-            <p
-              class="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-600"
-            >
-              Stories
-            </p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-600">Stories</p>
             <h2 class="text-base font-bold">Курируемые подборки</h2>
           </div>
         </div>
 
-        <div v-if="storiesLoading" class="text-sm text-muted-foreground">
-          Загрузка stories...
-        </div>
+        <div v-if="storiesLoading" class="text-sm text-muted-foreground">Загрузка stories...</div>
         <div v-else class="flex gap-3 overflow-x-auto pb-3">
           <div
             v-for="story in stories"
             :key="story.id"
             class="min-w-[220px] overflow-hidden rounded-[24px] border border-border bg-white shadow-sm"
           >
-            <img
-              :src="story.image"
-              :alt="story.title"
-              class="h-40 w-full object-cover"
-            />
+            <img :src="story.image" :alt="story.title" class="h-40 w-full object-cover" />
             <div class="p-3">
               <div class="text-sm font-bold">{{ story.title }}</div>
               <div class="mt-1 text-xs text-muted-foreground">
@@ -134,25 +121,19 @@ function selectCategory(cat: string): void {
       </section>
 
       <section class="mt-5 grid gap-3 sm:grid-cols-3">
-        <div
-          class="rounded-[24px] border border-border bg-white/80 p-4 shadow-sm backdrop-blur"
-        >
+        <div class="rounded-[24px] border border-border bg-white/80 p-4 shadow-sm backdrop-blur">
           <div
             class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-orange-600"
           >
             <Rocket class="h-4 w-4" />
           </div>
-          <div class="text-sm font-semibold">
-            Супербыстрая экспресс-доставка
-          </div>
+          <div class="text-sm font-semibold">Супербыстрая экспресс-доставка</div>
           <div class="mt-1 text-xs text-muted-foreground">
             От момента заказа до ваших дверей — без лишних пауз.
           </div>
         </div>
 
-        <div
-          class="rounded-[24px] border border-border bg-white/80 p-4 shadow-sm backdrop-blur"
-        >
+        <div class="rounded-[24px] border border-border bg-white/80 p-4 shadow-sm backdrop-blur">
           <div
             class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-600"
           >
@@ -164,9 +145,7 @@ function selectCategory(cat: string): void {
           </div>
         </div>
 
-        <div
-          class="rounded-[24px] border border-border bg-white/80 p-4 shadow-sm backdrop-blur"
-        >
+        <div class="rounded-[24px] border border-border bg-white/80 p-4 shadow-sm backdrop-blur">
           <div
             class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600"
           >
@@ -210,22 +189,13 @@ function selectCategory(cat: string): void {
       </section>
 
       <section class="mt-6">
-        <div
-          v-if="isLoading"
-          class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
-        >
+        <div v-if="isLoading" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <ProductCardSkeleton v-for="i in 8" :key="i" />
         </div>
 
         <template v-else-if="products.length > 0">
-          <div
-            class="grid grid-cols-2 gap-3 md:gap-4 sm:grid-cols-3 xl:grid-cols-4"
-          >
-            <ProductCard
-              v-for="product in products"
-              :key="product.id"
-              :product="product"
-            />
+          <div class="grid grid-cols-2 gap-3 md:gap-4 sm:grid-cols-3 xl:grid-cols-4">
+            <ProductCard v-for="product in products" :key="product.id" :product="product" />
           </div>
 
           <div v-if="hasNextPage" class="mt-6 flex justify-center">

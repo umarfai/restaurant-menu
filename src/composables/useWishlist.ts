@@ -17,9 +17,7 @@ export function useWishlist() {
         .select("product_id, products(*)")
         .eq("user_id", user.value.id);
       if (error) throw error;
-      return (data ?? []).map(
-        (w: Record<string, unknown>) => w.products as Product
-      );
+      return (data ?? []).map((w: Record<string, unknown>) => w.products as Product);
     },
     enabled: isAuthenticated,
   });
@@ -38,9 +36,7 @@ export function useWishlist() {
       if (existing) {
         await supabase.from("wishlist").delete().eq("id", existing.id);
       } else {
-        await supabase
-          .from("wishlist")
-          .insert({ user_id: user.value.id, product_id: productId });
+        await supabase.from("wishlist").insert({ user_id: user.value.id, product_id: productId });
       }
     },
     onSuccess: () => {

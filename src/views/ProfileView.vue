@@ -43,9 +43,7 @@ async function handleSave(): Promise<void> {
     <!-- Profile -->
     <Card class="p-6 space-y-4">
       <div class="flex items-center gap-3">
-        <div
-          class="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center"
-        >
+        <div class="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
           <User class="h-6 w-6 text-primary" />
         </div>
         <div>
@@ -77,18 +75,12 @@ async function handleSave(): Promise<void> {
           <Package class="h-5 w-5" />
           Последние заказы
         </h2>
-        <RouterLink
-          to="/orders"
-          class="text-sm text-primary flex items-center hover:underline"
-        >
+        <RouterLink to="/orders" class="text-sm text-primary flex items-center hover:underline">
           Все заказы <ChevronRight class="h-4 w-4" />
         </RouterLink>
       </div>
 
-      <div
-        v-if="recentOrders.length === 0"
-        class="text-center py-8 text-muted-foreground"
-      >
+      <div v-if="recentOrders.length === 0" class="text-center py-8 text-muted-foreground">
         <p>У вас пока нет заказов</p>
       </div>
 

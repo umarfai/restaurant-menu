@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useCategories, useBrands } from "@/composables/useProducts";
 import Input from "@/components/ui/Input.vue";
 import Select from "@/components/ui/Select.vue";
 import Button from "@/components/ui/Button.vue";
@@ -11,7 +10,6 @@ import { debounce } from "@/lib/utils";
 const route = useRoute();
 const router = useRouter();
 
-const { data: categories } = useCategories();
 const search = ref((route.query.search as string) ?? "");
 const category = ref((route.query.category as string) ?? "");
 const minPrice = ref((route.query.min_price as string) ?? "");
@@ -53,9 +51,7 @@ function clearFilters(): void {
 <template>
   <div class="space-y-4 p-4 rounded-lg border bg-card">
     <div class="relative">
-      <Search
-        class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
-      />
+      <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
       <Input v-model="search" placeholder="Поиск товаров..." class="pl-9" />
     </div>
 

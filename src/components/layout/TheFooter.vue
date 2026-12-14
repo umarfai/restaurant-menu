@@ -13,9 +13,7 @@ const { siteSettings } = useWebsiteSettings();
         <!-- Бренд -->
         <div class="md:col-span-1">
           <div class="flex items-center gap-2 mb-3">
-            <div
-              class="w-9 h-9 rounded-full bg-dodo-orange flex items-center justify-center"
-            >
+            <div class="w-9 h-9 rounded-full bg-dodo-orange flex items-center justify-center">
               <span class="text-white font-bold text-lg leading-none">D</span>
             </div>
             <span class="font-bold text-lg"
@@ -47,16 +45,11 @@ const { siteSettings } = useWebsiteSettings();
 
         <!-- Меню -->
         <div>
-          <h4
-            class="font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground"
-          >
+          <h4 class="font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground">
             Меню
           </h4>
           <ul class="space-y-2.5 text-sm">
-            <li
-              v-for="cat in ['Пиццы', 'Комбо', 'Закуски', 'Напитки', 'Десерты']"
-              :key="cat"
-            >
+            <li v-for="cat in ['Пиццы', 'Комбо', 'Закуски', 'Напитки', 'Десерты']" :key="cat">
               <RouterLink
                 :to="`/?category=${cat}`"
                 class="text-muted-foreground hover:text-dodo-orange transition-colors"
@@ -68,9 +61,7 @@ const { siteSettings } = useWebsiteSettings();
 
         <!-- Аккаунт -->
         <div>
-          <h4
-            class="font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground"
-          >
+          <h4 class="font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground">
             Аккаунт
           </h4>
           <ul class="space-y-2.5 text-sm">
@@ -100,9 +91,7 @@ const { siteSettings } = useWebsiteSettings();
 
         <!-- Контакты -->
         <div>
-          <h4
-            class="font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground"
-          >
+          <h4 class="font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground">
             Контакты
           </h4>
           <ul class="space-y-3 text-sm text-muted-foreground">
@@ -118,9 +107,7 @@ const { siteSettings } = useWebsiteSettings();
           <div
             class="mt-4 inline-flex items-center gap-1.5 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 text-xs font-medium px-3 py-1.5 rounded-full"
           >
-            <span
-              class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"
-            ></span>
+            <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
             Принимаем заказы 24/7
           </div>
         </div>

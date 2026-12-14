@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { RouterLink, useRouter } from "vue-router";
+import { RouterLink } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
 import { useCartStore } from "@/stores/cart";
 import { useThemeStore } from "@/stores/theme";
 import { useWebsiteSettings } from "@/composables/useWebsiteSettings";
-import Button from "@/components/ui/Button.vue";
 import {
   ShoppingCart,
   User,
@@ -22,7 +21,6 @@ import { ref } from "vue";
 const { user, isAuthenticated, isAdmin, logout } = useAuth();
 const cart = useCartStore();
 const theme = useThemeStore();
-const router = useRouter();
 const mobileMenuOpen = ref(false);
 const cartBounce = ref(false);
 const showCategoryMenu = ref(false);
@@ -46,12 +44,6 @@ function closeCategoryMenu(): void {
 async function handleLogout(): Promise<void> {
   await logout();
   mobileMenuOpen.value = false;
-}
-
-// Прыжок иконки корзины при добавлении
-function triggerCartBounce(): void {
-  cartBounce.value = true;
-  setTimeout(() => (cartBounce.value = false), 400);
 }
 </script>
 
@@ -79,9 +71,7 @@ function triggerCartBounce(): void {
     <div class="container mx-auto px-4 flex h-16 items-center gap-4">
       <!-- Логотип -->
       <RouterLink to="/" class="flex-shrink-0 flex items-center gap-2">
-        <div
-          class="w-9 h-9 rounded-full bg-dodo-orange flex items-center justify-center"
-        >
+        <div class="w-9 h-9 rounded-full bg-dodo-orange flex items-center justify-center">
           <span class="text-white font-bold text-lg leading-none">D</span>
         </div>
         <span class="font-bold text-lg tracking-tight hidden sm:block">
@@ -102,9 +92,7 @@ function triggerCartBounce(): void {
       </button>
 
       <!-- Категории (горизонтальный скролл) -->
-      <nav
-        class="hidden md:flex items-center gap-1 flex-1 overflow-x-auto scrollbar-none"
-      >
+      <nav class="hidden md:flex items-center gap-1 flex-1 overflow-x-auto scrollbar-none">
         <RouterLink
           to="/?category=Пиццы"
           class="flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors hover:bg-secondary"
@@ -159,9 +147,7 @@ function triggerCartBounce(): void {
               >
                 {{ user?.full_name?.[0]?.toUpperCase() || "U" }}
               </div>
-              <span class="hidden lg:block">{{
-                user?.full_name || "Профиль"
-              }}</span>
+              <span class="hidden lg:block">{{ user?.full_name || "Профиль" }}</span>
             </button>
           </RouterLink>
 
@@ -283,10 +269,7 @@ function triggerCartBounce(): void {
       enter-from-class="opacity-0 -translate-y-2"
       leave-to-class="opacity-0 -translate-y-2"
     >
-      <div
-        v-if="mobileMenuOpen"
-        class="md:hidden border-t bg-card p-4 space-y-1"
-      >
+      <div v-if="mobileMenuOpen" class="md:hidden border-t bg-card p-4 space-y-1">
         <div
           class="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground"
         >
@@ -313,9 +296,7 @@ function triggerCartBounce(): void {
             >
               {{ user?.full_name?.[0]?.toUpperCase() || "U" }}
             </div>
-            <span class="text-sm font-medium">{{
-              user?.full_name || "Профиль"
-            }}</span>
+            <span class="text-sm font-medium">{{ user?.full_name || "Профиль" }}</span>
           </RouterLink>
           <button
             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-secondary text-sm text-muted-foreground"

@@ -29,7 +29,7 @@ const date = computed(() =>
     month: "long",
     hour: "2-digit",
     minute: "2-digit",
-  })
+  }),
 );
 
 const shortId = computed(() => props.order.id.slice(0, 8).toUpperCase());
@@ -48,11 +48,7 @@ const shortId = computed(() => props.order.id.slice(0, 8).toUpperCase());
     </div>
 
     <ul class="text-sm space-y-1">
-      <li
-        v-for="(item, idx) in order.items ?? []"
-        :key="idx"
-        class="flex justify-between gap-3"
-      >
+      <li v-for="(item, idx) in order.items ?? []" :key="idx" class="flex justify-between gap-3">
         <span>{{ item.name }} × {{ item.quantity }}</span>
         <span class="shrink-0">{{ formatPrice(item.price * item.quantity) }}</span>
       </li>

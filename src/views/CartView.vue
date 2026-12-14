@@ -18,9 +18,7 @@ const { isAuthenticated } = useAuth();
     <CartItems />
 
     <div v-if="items.length > 0" class="space-y-4 pt-4">
-      <div
-        class="flex items-center justify-between text-lg font-bold border-t pt-4"
-      >
+      <div class="flex items-center justify-between text-lg font-bold border-t pt-4">
         <span>Итого к оплате:</span>
         <span>{{ formatPrice(total) }}</span>
       </div>

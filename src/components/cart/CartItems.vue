@@ -8,10 +8,7 @@ const { items, total, removeItem, updateQuantity } = useCart();
 </script>
 
 <template>
-  <div
-    v-if="items.length === 0"
-    class="text-center py-12 text-muted-foreground"
-  >
+  <div v-if="items.length === 0" class="text-center py-12 text-muted-foreground">
     <p class="text-lg">Корзина пуста</p>
     <p class="text-sm mt-2">Добавьте товары из каталога</p>
   </div>
@@ -45,9 +42,7 @@ const { items, total, removeItem, updateQuantity } = useCart();
             >
               <Minus class="h-3 w-3" />
             </Button>
-            <span class="text-sm font-medium w-8 text-center">{{
-              item.quantity
-            }}</span>
+            <span class="text-sm font-medium w-8 text-center">{{ item.quantity }}</span>
             <Button
               variant="outline"
               size="icon"
@@ -67,9 +62,7 @@ const { items, total, removeItem, updateQuantity } = useCart();
           >
             <Trash2 class="h-4 w-4" />
           </Button>
-          <span class="text-sm font-semibold">{{
-            formatPrice(item.price * item.quantity)
-          }}</span>
+          <span class="text-sm font-semibold">{{ formatPrice(item.price * item.quantity) }}</span>
         </div>
       </div>
     </TransitionGroup>

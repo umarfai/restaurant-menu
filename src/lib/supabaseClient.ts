@@ -38,16 +38,10 @@ function headerEntries(headers: HeadersInit): Array<[string, string]> {
  * Обёртка над fetch: очищает все заголовки от non-ISO-8859-1 символов
  * ДО передачи в браузерный fetch.
  */
-function safeFetch(
-  input: RequestInfo | URL,
-  init?: RequestInit
-): Promise<Response> {
+function safeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   if (init?.headers) {
     const raw = headerEntries(init.headers);
-    const cleaned: Array<[string, string]> = raw.map(([k, v]) => [
-      sanitize(k),
-      sanitize(v),
-    ]);
+    const cleaned: Array<[string, string]> = raw.map(([k, v]) => [sanitize(k), sanitize(v)]);
     return fetch(input, { ...init, headers: cleaned });
   }
   return fetch(input, init);

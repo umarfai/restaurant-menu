@@ -26,7 +26,7 @@ const schema = toTypedSchema(
     .refine((data) => data.password === data.confirm_password, {
       message: "Пароли не совпадают",
       path: ["confirm_password"],
-    })
+    }),
 );
 
 const { handleSubmit, errors, defineField } = useForm({
@@ -69,11 +69,7 @@ const onSubmit = handleSubmit(async (values) => {
     <form class="space-y-4" @submit="onSubmit">
       <div class="space-y-2">
         <label class="text-sm font-medium">Имя</label>
-        <Input
-          v-model="fullName"
-          v-bind="fullNameProps"
-          placeholder="Иван Иванов"
-        />
+        <Input v-model="fullName" v-bind="fullNameProps" placeholder="Иван Иванов" />
         <p v-if="errors.full_name" class="text-xs text-destructive">
           {{ errors.full_name }}
         </p>
@@ -81,12 +77,7 @@ const onSubmit = handleSubmit(async (values) => {
 
       <div class="space-y-2">
         <label class="text-sm font-medium">Email</label>
-        <Input
-          v-model="email"
-          v-bind="emailProps"
-          type="email"
-          placeholder="you@example.com"
-        />
+        <Input v-model="email" v-bind="emailProps" type="email" placeholder="you@example.com" />
         <p v-if="errors.email" class="text-xs text-destructive">
           {{ errors.email }}
         </p>
@@ -94,12 +85,7 @@ const onSubmit = handleSubmit(async (values) => {
 
       <div class="space-y-2">
         <label class="text-sm font-medium">Пароль</label>
-        <Input
-          v-model="password"
-          v-bind="passwordProps"
-          type="password"
-          placeholder="••••••"
-        />
+        <Input v-model="password" v-bind="passwordProps" type="password" placeholder="••••••" />
         <p v-if="errors.password" class="text-xs text-destructive">
           {{ errors.password }}
         </p>
@@ -125,9 +111,7 @@ const onSubmit = handleSubmit(async (values) => {
 
     <p class="text-center text-sm text-muted-foreground">
       Уже есть аккаунт?
-      <RouterLink to="/auth/login" class="text-primary hover:underline">
-        Войти
-      </RouterLink>
+      <RouterLink to="/auth/login" class="text-primary hover:underline"> Войти </RouterLink>
     </p>
   </Card>
 </template>

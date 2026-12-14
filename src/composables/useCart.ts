@@ -35,7 +35,7 @@ export function useCart() {
         items: store.items,
         updated_at: new Date().toISOString(),
       },
-      { onConflict: "user_id" }
+      { onConflict: "user_id" },
     );
   }
 

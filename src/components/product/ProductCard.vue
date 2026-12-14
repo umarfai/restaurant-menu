@@ -4,7 +4,7 @@ import type { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/composables/useCart";
 import { useToast } from "@/composables/useToast";
-import { ShoppingCart, Plus, Sparkles } from "lucide-vue-next";
+import { ShoppingCart, Sparkles } from "lucide-vue-next";
 import { ref } from "vue";
 
 const props = defineProps<{
@@ -30,22 +30,16 @@ function handleAddToCart(): void {
 function getBadge(): { label: string; class: string } | null {
   const b = (props.product as Product & { badge?: string }).badge;
   if (b === "хит" || b === "hit") return { label: "хит", class: "badge-hit" };
-  if (b === "новинка" || b === "new")
-    return { label: "новинка", class: "badge-new" };
-  if (b === "обновили" || b === "updated")
-    return { label: "обновили", class: "badge-updated" };
-  if (b === "выгодно" || b === "promo")
-    return { label: "выгодно", class: "badge-promo" };
+  if (b === "новинка" || b === "new") return { label: "новинка", class: "badge-new" };
+  if (b === "обновили" || b === "updated") return { label: "обновили", class: "badge-updated" };
+  if (b === "выгодно" || b === "promo") return { label: "выгодно", class: "badge-promo" };
   return null;
 }
 </script>
 
 <template>
   <div class="pizza-card group relative overflow-hidden">
-    <RouterLink
-      :to="{ name: 'product', params: { id: product.id } }"
-      class="block relative"
-    >
+    <RouterLink :to="{ name: 'product', params: { id: product.id } }" class="block relative">
       <div class="relative aspect-[4/3] overflow-hidden bg-secondary">
         <img
           :src="product.image_url || '/placeholder-pizza.png'"
@@ -60,7 +54,10 @@ function getBadge(): { label: string; class: string } | null {
 
       <span
         v-if="getBadge()"
-        :class="['absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em]', getBadge()!.class]"
+        :class="[
+          'absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em]',
+          getBadge()!.class,
+        ]"
       >
         {{ getBadge()!.label }}
       </span>
@@ -68,19 +65,14 @@ function getBadge(): { label: string; class: string } | null {
 
     <div class="flex flex-1 flex-col gap-2 p-4">
       <div class="flex items-center justify-between gap-3">
-        <RouterLink
-          :to="{ name: 'product', params: { id: product.id } }"
-          class="block"
-        >
+        <RouterLink :to="{ name: 'product', params: { id: product.id } }" class="block">
           <h3
             class="text-sm font-extrabold leading-snug text-foreground transition hover:text-orange-600"
           >
             {{ product.name }}
           </h3>
         </RouterLink>
-        <div
-          class="rounded-full bg-orange-50 px-2 py-1 text-[10px] font-semibold text-orange-600"
-        >
+        <div class="rounded-full bg-orange-50 px-2 py-1 text-[10px] font-semibold text-orange-600">
           <Sparkles class="h-3 w-3" />
         </div>
       </div>
@@ -91,10 +83,7 @@ function getBadge(): { label: string; class: string } | null {
 
       <div class="mt-auto flex items-end justify-between gap-3 pt-2">
         <div class="flex flex-col">
-          <span
-            class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground"
-            >от</span
-          >
+          <span class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">от</span>
           <span class="text-lg font-black leading-none text-foreground">
             {{ formatPrice(product.price) }}
           </span>

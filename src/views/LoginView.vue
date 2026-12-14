@@ -19,7 +19,7 @@ const schema = toTypedSchema(
   z.object({
     email: z.string().email("Некорректный email"),
     password: z.string().min(6, "Минимум 6 символов"),
-  })
+  }),
 );
 
 const { handleSubmit, errors, defineField } = useForm({
@@ -34,14 +34,12 @@ const onSubmit = handleSubmit(async (values) => {
   try {
     await login(values.email, values.password);
     toast({ title: "Добро пожаловать!" });
-    const redirect =
-      (router.currentRoute.value.query.redirect as string) || "/";
+    const redirect = (router.currentRoute.value.query.redirect as string) || "/";
     router.push(redirect);
   } catch (err) {
     toast({
       title: "Ошибка входа",
-      description:
-        err instanceof Error ? err.message : "Неверный email или пароль",
+      description: err instanceof Error ? err.message : "Неверный email или пароль",
       variant: "destructive",
     });
   } finally {
@@ -60,12 +58,7 @@ const onSubmit = handleSubmit(async (values) => {
     <form class="space-y-4" @submit="onSubmit">
       <div class="space-y-2">
         <label class="text-sm font-medium">Email</label>
-        <Input
-          v-model="email"
-          v-bind="emailProps"
-          type="email"
-          placeholder="you@example.com"
-        />
+        <Input v-model="email" v-bind="emailProps" type="email" placeholder="you@example.com" />
         <p v-if="errors.email" class="text-xs text-destructive">
           {{ errors.email }}
         </p>
@@ -73,12 +66,7 @@ const onSubmit = handleSubmit(async (values) => {
 
       <div class="space-y-2">
         <label class="text-sm font-medium">Пароль</label>
-        <Input
-          v-model="password"
-          v-bind="passwordProps"
-          type="password"
-          placeholder="••••••"
-        />
+        <Input v-model="password" v-bind="passwordProps" type="password" placeholder="••••••" />
         <p v-if="errors.password" class="text-xs text-destructive">
           {{ errors.password }}
         </p>

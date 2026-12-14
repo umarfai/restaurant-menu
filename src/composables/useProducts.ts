@@ -72,13 +72,9 @@ export function useCategories() {
   return useQuery({
     queryKey: ["categories"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("products")
-        .select("category");
+      const { data, error } = await supabase.from("products").select("category");
       if (error) throw error;
-      const unique = [
-        ...new Set((data as { category: string }[]).map((d) => d.category)),
-      ];
+      const unique = [...new Set((data as { category: string }[]).map((d) => d.category))];
       return unique.filter(Boolean);
     },
     staleTime: 1000 * 60 * 10,
@@ -91,9 +87,7 @@ export function useBrands() {
     queryFn: async () => {
       const { data, error } = await supabase.from("products").select("brand");
       if (error) throw error;
-      const unique = [
-        ...new Set((data as { brand: string }[]).map((d) => d.brand)),
-      ];
+      const unique = [...new Set((data as { brand: string }[]).map((d) => d.brand))];
       return unique.filter(Boolean);
     },
     staleTime: 1000 * 60 * 10,

@@ -21,17 +21,13 @@ export const useCartStore = defineStore("cart", () => {
   const items = ref<CartItem[]>(loadFromStorage());
 
   const total = computed(() =>
-    items.value.reduce((sum, item) => sum + item.price * item.quantity, 0)
+    items.value.reduce((sum, item) => sum + item.price * item.quantity, 0),
   );
 
-  const count = computed(() =>
-    items.value.reduce((sum, item) => sum + item.quantity, 0)
-  );
+  const count = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0));
 
   function addItem(product: Omit<CartItem, "quantity">, qty = 1): void {
-    const existing = items.value.find(
-      (i) => i.product_id === product.product_id
-    );
+    const existing = items.value.find((i) => i.product_id === product.product_id);
     if (existing) {
       existing.quantity += qty;
     } else {

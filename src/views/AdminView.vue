@@ -28,14 +28,7 @@ import type { Product, Order } from "@/types";
 const { toast } = useToast();
 const queryClient = useQueryClient();
 const activeTab = ref<
-  | "catalog"
-  | "stories"
-  | "orders"
-  | "analytics"
-  | "users"
-  | "promo"
-  | "delivery"
-  | "site"
+  "catalog" | "stories" | "orders" | "analytics" | "users" | "promo" | "delivery" | "site"
 >("catalog");
 const activeCatalogTab = ref<string>("Пиццы");
 const showForm = ref(false);
@@ -53,9 +46,7 @@ const categories = ref<
 >([]);
 
 const catalogTabs = computed(() => categories.value.map((item) => item.name));
-const categoryOptions = computed(() =>
-  categories.value.map((item) => item.name)
-);
+const categoryOptions = computed(() => categories.value.map((item) => item.name));
 
 const formName = ref("");
 const formDescription = ref("");
@@ -79,11 +70,9 @@ const stories = ref<
   }>
 >([]);
 const promoTitle = ref("Соберите свой день вкусно");
-const promoSubtitle = ref(
-  "Промо-блок для главной страницы и акционных подборок."
-);
+const promoSubtitle = ref("Промо-блок для главной страницы и акционных подборок.");
 const promoImage = ref(
-  "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80"
+  "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80",
 );
 const deliveryZones = ref("Центр, Сити, Тверская, МКАД, Промзона");
 const siteName = ref("Dodo Pizza");
@@ -91,9 +80,7 @@ const sitePhone = ref("+7 (800) 700-90-10");
 const siteRegion = ref("Астана");
 const siteAddress = ref("Астана, пр. Республики 12");
 const siteDeliveryLine = ref("60 минут или пицца бесплатно");
-const siteTagline = ref(
-  "Горячая пицца за 60 минут или следующая бесплатно — обещаем!"
-);
+const siteTagline = ref("Горячая пицца за 60 минут или следующая бесплатно — обещаем!");
 
 function resetForm(): void {
   formName.value = "";
@@ -141,7 +128,7 @@ const { data: categoriesData } = useQuery({
   },
 });
 
-const { data: storiesData, isLoading: storiesLoading } = useQuery({
+const { data: storiesData } = useQuery({
   queryKey: ["admin-home-stories"],
   queryFn: async () => {
     const { data, error } = await supabase
@@ -183,9 +170,7 @@ watch(
   (value) => {
     categories.value = value ?? [];
 
-    if (
-      !categories.value.some((item) => item.name === activeCatalogTab.value)
-    ) {
+    if (!categories.value.some((item) => item.name === activeCatalogTab.value)) {
       activeCatalogTab.value = categories.value[0]?.name ?? "Пиццы";
     }
 
@@ -193,7 +178,7 @@ watch(
       formCategory.value = activeCatalogTab.value;
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 watch(
@@ -201,7 +186,7 @@ watch(
   (value) => {
     stories.value = value ?? [];
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 watch(
@@ -210,23 +195,19 @@ watch(
     const normalizedRows = Array.isArray(rows)
       ? rows
       : rows
-      ? [
-          rows as {
-            setting_key: string;
-            setting_value: Record<string, unknown>;
-          },
-        ]
-      : [];
+        ? [
+            rows as {
+              setting_key: string;
+              setting_value: Record<string, unknown>;
+            },
+          ]
+        : [];
 
-    const promo = normalizedRows.find(
-      (item) => item.setting_key === "promo"
-    )?.setting_value;
+    const promo = normalizedRows.find((item) => item.setting_key === "promo")?.setting_value;
     const zones = normalizedRows.find(
-      (item) => item.setting_key === "delivery_zones"
+      (item) => item.setting_key === "delivery_zones",
     )?.setting_value;
-    const site = normalizedRows.find(
-      (item) => item.setting_key === "site_settings"
-    )?.setting_value;
+    const site = normalizedRows.find((item) => item.setting_key === "site_settings")?.setting_value;
 
     if (promo && typeof promo === "object") {
       const payload = promo as {
@@ -261,7 +242,7 @@ watch(
       if (payload.siteTagline) siteTagline.value = payload.siteTagline;
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 async function savePromoSettings(): Promise<void> {
@@ -274,7 +255,7 @@ async function savePromoSettings(): Promise<void> {
         image: promoImage.value,
       },
     },
-    { onConflict: "setting_key" }
+    { onConflict: "setting_key" },
   );
 
   if (error) {
@@ -298,7 +279,7 @@ async function saveDeliveryZones(): Promise<void> {
         zones: deliveryZones.value,
       },
     },
-    { onConflict: "setting_key" }
+    { onConflict: "setting_key" },
   );
 
   if (error) {
@@ -323,14 +304,13 @@ async function saveSiteSettings(): Promise<void> {
         phone: sitePhone.value.trim() || "+7 (800) 700-90-10",
         region: siteRegion.value.trim() || "Астана",
         address: siteAddress.value.trim() || "Астана, пр. Республики 12",
-        deliveryLine:
-          siteDeliveryLine.value.trim() || "60 минут или пицца бесплатно",
+        deliveryLine: siteDeliveryLine.value.trim() || "60 минут или пицца бесплатно",
         siteTagline:
           siteTagline.value.trim() ||
           "Горячая пицца за 60 минут или следующая бесплатно — обещаем!",
       },
     },
-    { onConflict: "setting_key" }
+    { onConflict: "setting_key" },
   );
 
   if (error) {
@@ -472,18 +452,15 @@ const { data: users, isLoading: usersLoading } = useQuery({
 });
 
 const filteredProducts = computed(() => {
-  return (products.value ?? []).filter(
-    (p) => p.category === activeCatalogTab.value
-  );
+  return (products.value ?? []).filter((p) => p.category === activeCatalogTab.value);
 });
 
 const totalRevenue = computed(() =>
-  (orders.value ?? []).reduce((sum, item) => sum + Number(item.total ?? 0), 0)
+  (orders.value ?? []).reduce((sum, item) => sum + Number(item.total ?? 0), 0),
 );
 
 const completedOrders = computed(
-  () =>
-    (orders.value ?? []).filter((item) => item.status === "delivered").length
+  () => (orders.value ?? []).filter((item) => item.status === "delivered").length,
 );
 
 const { mutateAsync: saveProduct, isPending: savingProduct } = useMutation({
@@ -754,29 +731,15 @@ const statusMap: Record<string, string> = {
         </Card>
       </Transition>
 
-      <div v-if="productsLoading" class="text-muted-foreground">
-        Загрузка...
-      </div>
+      <div v-if="productsLoading" class="text-muted-foreground">Загрузка...</div>
       <div v-else class="space-y-2">
-        <Card
-          v-for="p in filteredProducts"
-          :key="p.id"
-          class="flex items-center gap-4 p-4"
-        >
-          <img
-            :src="p.image_url"
-            :alt="p.name"
-            class="h-12 w-12 rounded object-cover shrink-0"
-          />
+        <Card v-for="p in filteredProducts" :key="p.id" class="flex items-center gap-4 p-4">
+          <img :src="p.image_url" :alt="p.name" class="h-12 w-12 rounded object-cover shrink-0" />
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-medium">{{ p.name }}</p>
-            <p class="text-xs text-muted-foreground">
-              {{ p.category }} · {{ p.brand }}
-            </p>
+            <p class="text-xs text-muted-foreground">{{ p.category }} · {{ p.brand }}</p>
           </div>
-          <span class="whitespace-nowrap text-sm font-semibold">{{
-            formatPrice(p.price)
-          }}</span>
+          <span class="whitespace-nowrap text-sm font-semibold">{{ formatPrice(p.price) }}</span>
           <Badge>{{ p.stock }} шт</Badge>
           <Button variant="ghost" size="icon" @click="openEdit(p)">
             <Pencil class="h-4 w-4" />
@@ -798,10 +761,7 @@ const statusMap: Record<string, string> = {
           </div>
           <div class="space-y-2">
             <label class="text-sm font-medium">Описание</label>
-            <Textarea
-              v-model="storySubtitle"
-              placeholder="Короткий текст для карточки"
-            />
+            <Textarea v-model="storySubtitle" placeholder="Короткий текст для карточки" />
           </div>
           <div class="space-y-2">
             <label class="text-sm font-medium">Изображение</label>
@@ -818,27 +778,16 @@ const statusMap: Record<string, string> = {
         </Card>
 
         <div class="space-y-2">
-          <Card
-            v-for="story in stories"
-            :key="story.id"
-            class="overflow-hidden p-0"
-          >
+          <Card v-for="story in stories" :key="story.id" class="overflow-hidden p-0">
             <div class="grid gap-0 md:grid-cols-[180px_1fr]">
-              <img
-                :src="story.image"
-                :alt="story.title"
-                class="h-full w-full object-cover"
-              />
+              <img :src="story.image" :alt="story.title" class="h-full w-full object-cover" />
               <div class="p-4">
                 <div class="mb-2 flex items-center justify-between gap-2">
                   <span
                     class="rounded-full bg-orange-50 px-2 py-1 text-[10px] font-bold uppercase text-orange-600"
                     >{{ story.category }}</span
                   >
-                  <button
-                    class="text-xs text-destructive"
-                    @click="removeStory(story.id)"
-                  >
+                  <button class="text-xs text-destructive" @click="removeStory(story.id)">
                     <Trash2 class="h-4 w-4" />
                   </button>
                 </div>
@@ -854,49 +803,34 @@ const statusMap: Record<string, string> = {
     </div>
 
     <div v-else-if="activeTab === 'orders'" class="space-y-3">
-      <div v-if="ordersLoading" class="text-muted-foreground">
-        Загрузка заказов...
-      </div>
+      <div v-if="ordersLoading" class="text-muted-foreground">Загрузка заказов...</div>
       <div v-else class="space-y-2">
         <Card v-for="order in orders" :key="order.id" class="p-4">
-          <div
-            class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
-          >
+          <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <div>
-              <div class="text-sm font-semibold">
-                Заказ №{{ order.id.slice(0, 6) }}
-              </div>
+              <div class="text-sm font-semibold">Заказ №{{ order.id.slice(0, 6) }}</div>
               <div class="text-xs text-muted-foreground">
                 {{ order.address }}
               </div>
             </div>
             <div class="flex items-center gap-2">
               <Badge>{{ statusMap[order.status || "pending"] }}</Badge>
-              <span class="text-sm font-semibold">{{
-                formatPrice(order.total)
-              }}</span>
+              <span class="text-sm font-semibold">{{ formatPrice(order.total) }}</span>
             </div>
           </div>
         </Card>
       </div>
     </div>
 
-    <div
-      v-else-if="activeTab === 'analytics'"
-      class="grid gap-4 md:grid-cols-3"
-    >
+    <div v-else-if="activeTab === 'analytics'" class="grid gap-4 md:grid-cols-3">
       <Card class="p-4">
-        <div class="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-          Выручка
-        </div>
+        <div class="text-xs uppercase tracking-[0.18em] text-muted-foreground">Выручка</div>
         <div class="mt-2 text-2xl font-black">
           {{ formatPrice(totalRevenue) }}
         </div>
       </Card>
       <Card class="p-4">
-        <div class="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-          Доставлено
-        </div>
+        <div class="text-xs uppercase tracking-[0.18em] text-muted-foreground">Доставлено</div>
         <div class="mt-2 text-2xl font-black">{{ completedOrders }}</div>
       </Card>
       <Card class="p-4">
@@ -908,9 +842,7 @@ const statusMap: Record<string, string> = {
     </div>
 
     <div v-else-if="activeTab === 'users'" class="space-y-2">
-      <div v-if="usersLoading" class="text-muted-foreground">
-        Загрузка пользователей...
-      </div>
+      <div v-if="usersLoading" class="text-muted-foreground">Загрузка пользователей...</div>
       <div v-else class="space-y-2">
         <Card
           v-for="profile in users"
@@ -957,10 +889,7 @@ const statusMap: Record<string, string> = {
         <div class="text-sm font-semibold">Зоны и районы доставки</div>
         <div class="space-y-2">
           <label class="text-sm font-medium">Список зон</label>
-          <Textarea
-            v-model="deliveryZones"
-            placeholder="Центр, Сити, МКАД..."
-          />
+          <Textarea v-model="deliveryZones" placeholder="Центр, Сити, МКАД..." />
         </div>
         <Button @click="saveDeliveryZones">
           <MapPinned class="mr-2 h-4 w-4" />
@@ -987,24 +916,15 @@ const statusMap: Record<string, string> = {
           </div>
           <div class="space-y-2">
             <label class="text-sm font-medium">Адрес</label>
-            <Input
-              v-model="siteAddress"
-              placeholder="Астана, пр. Республики 12"
-            />
+            <Input v-model="siteAddress" placeholder="Астана, пр. Республики 12" />
           </div>
           <div class="space-y-2">
             <label class="text-sm font-medium">Строка доставки</label>
-            <Input
-              v-model="siteDeliveryLine"
-              placeholder="60 минут или пицца бесплатно"
-            />
+            <Input v-model="siteDeliveryLine" placeholder="60 минут или пицца бесплатно" />
           </div>
           <div class="space-y-2 md:col-span-2">
             <label class="text-sm font-medium">Подзаголовок/описание</label>
-            <Textarea
-              v-model="siteTagline"
-              placeholder="Описание сайта для футера"
-            />
+            <Textarea v-model="siteTagline" placeholder="Описание сайта для футера" />
           </div>
         </div>
         <Button @click="saveSiteSettings">

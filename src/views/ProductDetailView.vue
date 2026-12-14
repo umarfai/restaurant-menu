@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
 import { useCart } from "@/composables/useCart";
 import { useToast } from "@/composables/useToast";
-import Button from "@/components/ui/Button.vue";
 import Skeleton from "@/components/ui/Skeleton.vue";
 import { formatPrice } from "@/lib/utils";
 import type { Product } from "@/types";
@@ -58,7 +57,6 @@ function handleAddToCart(): void {
 <template>
   <div class="min-h-screen bg-dodo-bg py-6">
     <div class="container mx-auto px-4">
-
       <!-- Назад -->
       <button
         class="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
@@ -109,7 +107,11 @@ function handleAddToCart(): void {
                 v-for="i in 5"
                 :key="i"
                 class="h-4 w-4 transition-colors"
-                :class="i <= Math.round(product.rating) ? 'fill-yellow-400 text-yellow-400' : 'text-border fill-border'"
+                :class="
+                  i <= Math.round(product.rating)
+                    ? 'fill-yellow-400 text-yellow-400'
+                    : 'text-border fill-border'
+                "
               />
             </div>
             <span class="text-sm text-muted-foreground">{{ product.rating.toFixed(1) }}</span>
@@ -128,9 +130,11 @@ function handleAddToCart(): void {
                 v-for="size in sizes"
                 :key="size.value"
                 class="px-4 py-2 rounded-full text-sm font-medium border-2 transition-all duration-150"
-                :class="selectedSize === size.value
-                  ? 'border-dodo-orange bg-dodo-orange text-white'
-                  : 'border-border bg-transparent hover:border-foreground'"
+                :class="
+                  selectedSize === size.value
+                    ? 'border-dodo-orange bg-dodo-orange text-white'
+                    : 'border-border bg-transparent hover:border-foreground'
+                "
                 @click="selectedSize = size.value"
               >
                 {{ size.label }}
@@ -160,12 +164,10 @@ function handleAddToCart(): void {
       <div v-else class="text-center py-20 space-y-3">
         <div class="text-6xl">🍕</div>
         <p class="text-xl font-semibold">Пицца не найдена</p>
-        <button
-          class="text-dodo-orange hover:underline text-sm"
-          @click="router.push('/')"
-        >Вернуться в меню</button>
+        <button class="text-dodo-orange hover:underline text-sm" @click="router.push('/')">
+          Вернуться в меню
+        </button>
       </div>
-
     </div>
   </div>
 </template>

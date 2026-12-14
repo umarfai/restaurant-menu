@@ -39,9 +39,7 @@ export function useWebsiteSettings() {
   });
 
   const siteSettings = computed<SiteSettings>(() => {
-    const payload = settingsData.value?.setting_value as
-      | Partial<SiteSettings>
-      | undefined;
+    const payload = settingsData.value?.setting_value as Partial<SiteSettings> | undefined;
     return {
       ...defaultSiteSettings,
       ...payload,
