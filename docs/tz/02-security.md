@@ -154,7 +154,12 @@ security definer (search_path, grant), валидацию форм (zod), XSS (`
 
 ## SEC-7. Права на функции и настройки Auth
 
-**Статус:** ожидает.
+**Статус:** готово (миграция `2026_12_14_function_grants.sql` применена, предупреждения
+по `handle_new_user`, `prevent_role_change`, `rls_auto_enable` ушли).
+Leaked Password Protection доступна только на тарифе Pro — на FREE не включить,
+включить при переходе на Pro. Оставшиеся предупреждения advisors — намеренные:
+`is_admin()` (нужна RLS-политикам для anon/authenticated), `create_order`,
+`cancel_order` (RPC покупателя).
 
 **Проблемы** (Supabase advisors):
 - `handle_new_user` без `set search_path`;

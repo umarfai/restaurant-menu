@@ -184,11 +184,12 @@ create index orders_user_id_idx on public.orders (user_id);
 -- ============================================================
 
 -- Создаёт профиль при регистрации (триггер на auth.users).
--- EXECUTE: PUBLIC. search_path не задан.
+-- EXECUTE: только postgres, service_role (SEC-7).
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
+set search_path = public
 as $$
 begin
   insert into public.profiles (id, full_name)
@@ -199,7 +200,7 @@ end;
 $$;
 
 -- Запрещает менять role всем, кроме админов (SEC-1); на insert — только role = 'user' (SEC-6).
--- EXECUTE: PUBLIC.
+-- EXECUTE: только postgres, service_role (SEC-7).
 create or replace function public.prevent_role_change()
 returns trigger
 language plpgsql
@@ -342,7 +343,8 @@ end;
 $$;
 
 -- Служебная функция Supabase: включает RLS на новых таблицах public.
--- Используется event trigger "ensure_rls" (ddl_command_end). EXECUTE: PUBLIC.
+-- Используется event trigger "ensure_rls" (ddl_command_end).
+-- EXECUTE: только postgres, service_role (SEC-7).
 create or replace function public.rls_auto_enable()
 returns event_trigger
 language plpgsql
