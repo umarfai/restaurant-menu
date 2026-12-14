@@ -1,6 +1,6 @@
 -- ============================================================
 -- Актуальная схема живой БД (снимок, только документация)
--- Снято через Supabase MCP: 2026-12-13, обновлено 2026-12-14 (SEC-4)
+-- Снято через Supabase MCP: 2026-12-13, обновлено 2026-12-14 (SEC-4, SEC-6)
 --
 -- НЕ ЗАПУСКАТЬ. Файл описывает, что есть в базе сейчас.
 -- Изменения БД — только новыми файлами supabase/YYYY_MM_DD_название.sql,
@@ -68,7 +68,7 @@ create unique index products_name_category_unique on public.products (name, cate
 alter table public.products enable row level security;
 
 create policy "Products viewable by everyone" on public.products
-  for select using (true);
+  for select using (is_active = true or public.is_admin());
 create policy "Products manageable by admin" on public.products
   for all
   using (public.is_admin())
@@ -143,6 +143,8 @@ create policy "Wishlist viewable by owner" on public.wishlist
 create policy "Wishlist modifiable by owner" on public.wishlist
   for all using (auth.uid() = user_id);
 
+create index wishlist_product_id_idx on public.wishlist (product_id);
+
 
 -- ── orders ─────────────────────────────────────────────────
 -- Состав заказа — jsonb-массив [{product_id, name, price, quantity}],
@@ -165,7 +167,15 @@ create policy "Orders viewable by owner" on public.orders
 create policy "Orders viewable by admin" on public.orders
   for select
   using (public.is_admin());
--- Политик insert/update/delete нет, у anon и authenticated нет прав insert/update/delete.
+create policy "Orders updatable by admin" on public.orders
+  for update
+  using (public.is_admin())
+  with check (public.is_admin());
+
+create index orders_user_id_idx on public.orders (user_id);
+
+-- Права: у anon и authenticated нет insert/delete; authenticated — update только колонки status
+-- (grant update (status) on public.orders to authenticated), фактически — только админ (SEC-6).
 -- Создание — только через RPC create_order (SEC-3), отмена — через RPC cancel_order.
 
 
@@ -188,7 +198,8 @@ begin
 end;
 $$;
 
--- Запрещает менять role всем, кроме админов (SEC-1). EXECUTE: PUBLIC.
+-- Запрещает менять role всем, кроме админов (SEC-1); на insert — только role = 'user' (SEC-6).
+-- EXECUTE: PUBLIC.
 create or replace function public.prevent_role_change()
 returns trigger
 language plpgsql
@@ -196,11 +207,12 @@ security definer
 set search_path to 'public'
 as $$
 begin
-  if new.role is distinct from old.role
-     and auth.uid() is not null
-     and not public.is_admin()
-  then
-    raise exception 'Нельзя менять роль пользователя';
+  if auth.uid() is not null and not public.is_admin() then
+    if tg_op = 'INSERT' and new.role is distinct from 'user' then
+      raise exception 'Нельзя менять роль пользователя';
+    elsif tg_op = 'UPDATE' and new.role is distinct from old.role then
+      raise exception 'Нельзя менять роль пользователя';
+    end if;
   end if;
   return new;
 end;
@@ -374,7 +386,7 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 create trigger protect_profile_role
-  before update on public.profiles
+  before insert or update on public.profiles
   for each row execute function public.prevent_role_change();
 
 create event trigger ensure_rls
