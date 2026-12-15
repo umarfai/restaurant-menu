@@ -31,7 +31,7 @@ const { items, total, removeItem, updateQuantity } = useCart();
     >
       <div
         v-for="item in items"
-        :key="item.product_id"
+        :key="item.key"
         class="flex gap-4 p-4 rounded-lg border bg-card"
       >
         <img
@@ -41,13 +41,16 @@ const { items, total, removeItem, updateQuantity } = useCart();
         />
         <div class="flex-1 min-w-0">
           <h4 class="font-medium text-sm truncate">{{ item.name }}</h4>
+          <p v-if="item.option_labels?.length" class="text-xs text-muted-foreground">
+            {{ item.option_labels.join(", ") }}
+          </p>
           <p class="text-lg font-bold mt-1">{{ formatPrice(item.price) }}</p>
           <div class="flex items-center gap-2 mt-2">
             <Button
               variant="outline"
               size="icon"
               class="h-7 w-7"
-              @click="updateQuantity(item.product_id, item.quantity - 1)"
+              @click="updateQuantity(item.key, item.quantity - 1)"
             >
               <Minus class="h-3 w-3" />
             </Button>
@@ -56,7 +59,7 @@ const { items, total, removeItem, updateQuantity } = useCart();
               variant="outline"
               size="icon"
               class="h-7 w-7"
-              @click="updateQuantity(item.product_id, item.quantity + 1)"
+              @click="updateQuantity(item.key, item.quantity + 1)"
             >
               <Plus class="h-3 w-3" />
             </Button>
@@ -67,7 +70,7 @@ const { items, total, removeItem, updateQuantity } = useCart();
             variant="ghost"
             size="icon"
             class="h-7 w-7 text-destructive"
-            @click="removeItem(item.product_id)"
+            @click="removeItem(item.key)"
           >
             <Trash2 class="h-4 w-4" />
           </Button>

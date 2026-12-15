@@ -47,13 +47,13 @@ export function useCart() {
     saveToServer();
   }
 
-  function removeItem(productId: string): void {
-    store.removeItem(productId);
+  function removeItem(key: string): void {
+    store.removeItem(key);
     saveToServer();
   }
 
-  function updateQuantity(productId: string, quantity: number): void {
-    store.updateQuantity(productId, quantity);
+  function updateQuantity(key: string, quantity: number): void {
+    store.updateQuantity(key, quantity);
     saveToServer();
   }
 

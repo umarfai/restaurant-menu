@@ -18,6 +18,8 @@ export interface OrderItem {
   name: string;
   price: number;
   quantity: number;
+  /** Подписи опций (UX-3), у старых заказов нет */
+  options?: string[];
 }
 
 export interface CheckoutForm {

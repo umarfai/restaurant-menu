@@ -19,8 +19,13 @@ defineProps<{
         <span class="underline underline-offset-2">состав заказа</span>
       </summary>
       <ul class="mt-2 space-y-1 text-sm">
-        <li v-for="item in items" :key="item.product_id" class="flex justify-between gap-3">
-          <span>{{ item.name }} × {{ item.quantity }}</span>
+        <li v-for="item in items" :key="item.key" class="flex justify-between gap-3">
+          <span>
+            {{ item.name }} × {{ item.quantity }}
+            <span v-if="item.option_labels?.length" class="block text-xs text-muted-foreground">
+              {{ item.option_labels.join(", ") }}
+            </span>
+          </span>
           <span class="shrink-0">{{ formatPrice(item.price * item.quantity) }}</span>
         </li>
       </ul>
@@ -31,12 +36,17 @@ defineProps<{
       <ul class="space-y-2">
         <li
           v-for="item in items"
-          :key="item.product_id"
+          :key="item.key"
           class="flex items-center justify-between gap-3 rounded-2xl bg-muted/50 px-3 py-2"
         >
           <div>
             <div class="text-sm font-semibold">{{ item.name }}</div>
-            <div class="text-xs text-muted-foreground">× {{ item.quantity }}</div>
+            <div class="text-xs text-muted-foreground">
+              <template v-if="item.option_labels?.length">
+                {{ item.option_labels.join(", ") }} ·
+              </template>
+              × {{ item.quantity }}
+            </div>
           </div>
           <div class="text-sm font-bold">{{ formatPrice(item.price * item.quantity) }}</div>
         </li>

@@ -84,9 +84,13 @@ const onSubmit = handleSubmit(async (values) => {
   const addressText = values.address.trim();
 
   try {
-    // Цены и сумму считает сервер (RPC create_order), отправляем только id и количество
+    // Цены и сумму считает сервер (RPC create_order), отправляем id, количество и коды опций
     const { error } = await supabase.rpc("create_order", {
-      p_items: items.value.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
+      p_items: items.value.map((i) => ({
+        product_id: i.product_id,
+        quantity: i.quantity,
+        ...(i.options && { options: i.options }),
+      })),
       p_address: addressText,
       p_payment_method: values.payment_method,
       p_phone: phoneE164,

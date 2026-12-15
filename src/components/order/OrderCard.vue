@@ -41,7 +41,12 @@ const shortId = computed(() => props.order.id.slice(0, 8).toUpperCase());
 
     <ul class="text-sm space-y-1">
       <li v-for="(item, idx) in order.items ?? []" :key="idx" class="flex justify-between gap-3">
-        <span>{{ item.name }} × {{ item.quantity }}</span>
+        <span>
+          {{ item.name }} × {{ item.quantity }}
+          <span v-if="item.options?.length" class="block text-xs text-muted-foreground">
+            {{ item.options.join(", ") }}
+          </span>
+        </span>
         <span class="shrink-0">{{ formatPrice(item.price * item.quantity) }}</span>
       </li>
     </ul>

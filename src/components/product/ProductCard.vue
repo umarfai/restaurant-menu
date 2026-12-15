@@ -6,7 +6,9 @@ import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/composables/useCart";
 import { useToast } from "@/composables/useToast";
 import { ShoppingCart, Sparkles } from "lucide-vue-next";
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { buildCartItem, useProductOptions } from "@/composables/useProductOptions";
+import { defaultSelection, optionsForCategory } from "@/lib/productOptions";
 
 const props = defineProps<{
   product: Product;
@@ -16,14 +18,14 @@ const { addItem } = useCart();
 const { toast } = useToast();
 const adding = ref(false);
 
+// Быстрое добавление: опции по умолчанию (стандартный размер, традиционное тесто)
+const { data: allOptions } = useProductOptions();
+const options = computed(() => optionsForCategory(allOptions.value ?? [], props.product.category));
+
 function handleAddToCart(): void {
   adding.value = true;
-  addItem({
-    product_id: props.product.id,
-    name: props.product.name,
-    price: props.product.price,
-    image_url: props.product.image_url,
-  });
+  const list = options.value;
+  addItem(buildCartItem(props.product, list, list.length ? defaultSelection(list) : undefined));
   toast({ title: "Добавлено в корзину", description: props.product.name });
   setTimeout(() => (adding.value = false), 600);
 }

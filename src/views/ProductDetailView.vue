@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
@@ -8,7 +8,10 @@ import { useCart } from "@/composables/useCart";
 import { useToast } from "@/composables/useToast";
 import Skeleton from "@/components/ui/Skeleton.vue";
 import { formatPrice } from "@/lib/utils";
-import type { Product } from "@/types";
+import type { Product, SelectedOptions } from "@/types";
+import { buildCartItem, useProductOptions } from "@/composables/useProductOptions";
+import { defaultSelection, optionsForCategory } from "@/lib/productOptions";
+import ProductOptionsPicker from "@/components/product/ProductOptionsPicker.vue";
 import StateMessage from "@/components/ui/StateMessage.vue";
 import Button from "@/components/ui/Button.vue";
 import { ArrowLeft, Pizza, ShoppingCart, Star } from "lucide-vue-next";
@@ -37,27 +40,27 @@ const { data: product, isLoading, isError, error, refetch } = useQuery<Product |
 // Код 22P02 — id не похож на uuid, показываем «не найдено»
 const isBadId = computed(() => (error.value as { code?: string } | null)?.code === "22P02");
 
-const selectedSize = ref("стандартная");
-const sizes = [
-  { label: "Маленькая", value: "маленькая", cm: "25 см", multiplier: 0.8 },
-  { label: "Стандартная", value: "стандартная", cm: "30 см", multiplier: 1 },
-  { label: "Большая", value: "большая", cm: "35 см", multiplier: 1.35 },
-] as const;
+// Опции товара (UX-3): справочник из БД; нет таблицы или ошибка — товар без опций
+const { data: allOptions } = useProductOptions();
+const options = computed(() =>
+  product.value ? optionsForCategory(allOptions.value ?? [], product.value.category) : [],
+);
+const selected = ref<SelectedOptions>({ addons: [] });
+watch(options, (list) => (selected.value = defaultSelection(list)), { immediate: true });
 
-function getPrice(base: number): number {
-  const s = sizes.find((s) => s.value === selectedSize.value);
-  return Math.round(base * (s?.multiplier ?? 1));
-}
+const cartItem = computed(() =>
+  product.value
+    ? buildCartItem(product.value, options.value, options.value.length ? selected.value : undefined)
+    : null,
+);
 
 function handleAddToCart(): void {
-  if (!product.value) return;
-  addItem({
-    product_id: product.value.id,
-    name: `${product.value.name} (${selectedSize.value})`,
-    price: getPrice(product.value.price),
-    image_url: product.value.image_url,
+  if (!cartItem.value) return;
+  addItem(cartItem.value);
+  toast({
+    title: "Добавлено в корзину",
+    description: [cartItem.value.name, ...(cartItem.value.option_labels ?? [])].join(", "),
   });
-  toast({ title: "Добавлено в корзину", description: product.value.name });
 }
 </script>
 
@@ -129,32 +132,14 @@ function handleAddToCart(): void {
             {{ product.description }}
           </p>
 
-          <!-- Размер -->
-          <div class="space-y-2">
-            <p class="text-sm font-semibold">Размер</p>
-            <div class="flex gap-2 flex-wrap">
-              <button
-                v-for="size in sizes"
-                :key="size.value"
-                class="px-4 py-2 rounded-full text-sm font-medium border-2 transition-all duration-150"
-                :class="
-                  selectedSize === size.value
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-transparent hover:border-foreground'
-                "
-                @click="selectedSize = size.value"
-              >
-                {{ size.label }}
-                <span class="opacity-70 text-xs"> · {{ size.cm }}</span>
-              </button>
-            </div>
-          </div>
+          <!-- Размер, тесто, добавки -->
+          <ProductOptionsPicker v-if="options.length" v-model="selected" :options="options" />
 
           <!-- Цена + В корзину -->
           <div class="flex items-center gap-4 pt-2">
             <div>
               <p class="text-xs text-muted-foreground">Цена</p>
-              <p class="text-3xl font-extrabold">{{ formatPrice(getPrice(product.price)) }}</p>
+              <p class="text-3xl font-extrabold" data-testid="product-price">{{ formatPrice(cartItem?.price ?? product.price) }}</p>
             </div>
             <button
               class="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-3 rounded-full transition-all duration-200 active:scale-95 text-base"

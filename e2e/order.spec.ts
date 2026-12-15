@@ -32,6 +32,8 @@ test.describe("покупатель", () => {
   test("заказ ко времени с комментарием, телефон и адрес подставляются из профиля", async ({
     page,
   }) => {
+    // Два заказа подряд и отмена — 30 с по умолчанию не всегда хватает
+    test.setTimeout(60_000);
     await login(page);
     await addFirstProductToCart(page);
     const comment = `e2e домофон ${Date.now()}`;

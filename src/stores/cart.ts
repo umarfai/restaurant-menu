@@ -5,12 +5,19 @@ import { isOwnImage } from "@/lib/imageUpload";
 
 const CART_STORAGE_KEY = "shop-cart";
 
+/** Старые корзины: без ключа строки (до UX-3) и со ссылками на чужие домены */
+export function normalizeItems(items: CartItem[]): CartItem[] {
+  return items.map((i) => ({
+    ...i,
+    key: i.key ?? i.product_id,
+    image_url: isOwnImage(i.image_url ?? "") ? i.image_url : "",
+  }));
+}
+
 function loadFromStorage(): CartItem[] {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY);
-    const items: CartItem[] = raw ? JSON.parse(raw) : [];
-    // Старые корзины хранят ссылки на чужие домены — показываем заглушку
-    return items.map((i) => (isOwnImage(i.image_url ?? "") ? i : { ...i, image_url: "" }));
+    return normalizeItems(raw ? JSON.parse(raw) : []);
   } catch {
     return [];
   }
@@ -30,7 +37,8 @@ export const useCartStore = defineStore("cart", () => {
   const count = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0));
 
   function addItem(product: Omit<CartItem, "quantity">, qty = 1): void {
-    const existing = items.value.find((i) => i.product_id === product.product_id);
+    // Тот же товар с тем же набором опций — та же строка
+    const existing = items.value.find((i) => i.key === product.key);
     if (existing) {
       existing.quantity += qty;
     } else {
@@ -39,13 +47,13 @@ export const useCartStore = defineStore("cart", () => {
     saveToStorage(items.value);
   }
 
-  function removeItem(productId: string): void {
-    items.value = items.value.filter((i) => i.product_id !== productId);
+  function removeItem(key: string): void {
+    items.value = items.value.filter((i) => i.key !== key);
     saveToStorage(items.value);
   }
 
-  function updateQuantity(productId: string, quantity: number): void {
-    const item = items.value.find((i) => i.product_id === productId);
+  function updateQuantity(key: string, quantity: number): void {
+    const item = items.value.find((i) => i.key === key);
     if (item) {
       item.quantity = Math.max(1, quantity);
       saveToStorage(items.value);
@@ -58,7 +66,7 @@ export const useCartStore = defineStore("cart", () => {
   }
 
   function setItems(newItems: CartItem[]): void {
-    items.value = newItems;
+    items.value = normalizeItems(newItems);
     saveToStorage(items.value);
   }
 
