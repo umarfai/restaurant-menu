@@ -14,7 +14,7 @@
 
 ## DES-1. Свой бренд
 
-**Статус:** нужен SQL (`supabase/2026_12_15_brand_pech_i_syr.sql`).
+**Статус:** готово.
 
 **Сделано:** бренд «Печь & Сыр»; SVG-логотип (свод печи с огнём)
 `src/components/layout/BrandLogo.vue` и `public/favicon.svg`; палитра —
