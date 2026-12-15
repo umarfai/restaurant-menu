@@ -1,45 +1,45 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useWebsiteSettings } from "@/composables/useWebsiteSettings";
 
 withDefaults(defineProps<{ nameClass?: string }>(), { nameClass: "" });
 
 const { siteSettings } = useWebsiteSettings();
+
+// «Печь & Сыр» → ["Печь", "Сыр"]: амперсанд выделяем цветом бренда
+const nameParts = computed(() => siteSettings.value.siteName.split("&").map((p) => p.trim()));
 </script>
 
 <template>
-  <span class="flex items-center gap-2">
-    <!-- Знак: томат-пицца с листиком -->
+  <span class="flex items-center gap-2.5">
+    <!-- Знак: свод печи с огнём на сырной плитке -->
     <svg viewBox="0 0 40 40" class="h-9 w-9 flex-shrink-0" aria-hidden="true">
-      <circle cx="20" cy="23" r="15" class="fill-primary" />
+      <rect x="1" y="1" width="38" height="38" rx="12" class="fill-primary" />
       <path
-        d="M20 23 L20 8.5 A14.5 14.5 0 0 1 33.6 18 Z"
-        class="fill-primary-foreground"
-        opacity="0.18"
-      />
-      <path
-        d="M11 20a10 10 0 0 1 5-6"
+        d="M11 29v-8.5a9 9 0 0 1 18 0V29"
         class="stroke-primary-foreground"
-        stroke-width="2.2"
+        stroke-width="3.2"
         stroke-linecap="round"
         fill="none"
-        opacity="0.6"
-      />
-      <circle cx="15" cy="27" r="1.8" class="fill-primary-foreground" opacity="0.85" />
-      <circle cx="24" cy="29" r="1.8" class="fill-primary-foreground" opacity="0.85" />
-      <circle cx="27" cy="23" r="1.5" class="fill-primary-foreground" opacity="0.85" />
-      <path
-        d="M20 9c-2.5-3.5-7-4-9.5-2 2.5 1.5 5.5 2.2 9.5 2Zm0 0c2.5-3.5 7-4 9.5-2-2.5 1.5-5.5 2.2-9.5 2Z"
-        class="fill-green-600 dark:fill-green-500"
       />
       <path
-        d="M20 9V3.5"
-        class="stroke-green-600 dark:stroke-green-500"
-        stroke-width="2.2"
+        d="M8 29h24"
+        class="stroke-primary-foreground"
+        stroke-width="3.2"
         stroke-linecap="round"
       />
+      <path
+        d="M20 26.5c-2.4 0-3.8-1.8-3.2-3.8.5.9 1.2 1.1 1.8.6 0-1.9.8-3.4 2.3-4.6 0 2.1 2.5 3.2 2.5 5.2 0 1.5-1.3 2.6-3.4 2.6Z"
+        class="fill-primary-foreground"
+      />
     </svg>
-    <span class="font-black text-xl tracking-tight text-foreground" :class="nameClass">
-      {{ siteSettings.siteName }}
+    <span
+      class="font-display font-semibold text-lg tracking-tight leading-none text-foreground whitespace-nowrap"
+      :class="nameClass"
+    >
+      <template v-for="(part, i) in nameParts" :key="i">
+        <span v-if="i > 0" class="text-primary-strong"> &amp; </span>{{ part }}
+      </template>
     </span>
   </span>
 </template>

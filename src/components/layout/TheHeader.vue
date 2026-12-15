@@ -50,7 +50,7 @@ async function handleLogout(): Promise<void> {
 
 <template>
   <!-- Верхняя полоска — доставка/телефон -->
-  <div class="bg-primary text-white text-xs py-1.5 hidden md:block">
+  <div class="bg-primary text-primary-foreground text-xs py-1.5 hidden md:block">
     <div class="container mx-auto px-4 flex items-center justify-between">
       <div class="flex items-center gap-4">
         <span class="flex items-center gap-1">
@@ -79,7 +79,7 @@ async function handleLogout(): Promise<void> {
       <button
         class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border hover:bg-secondary transition-colors text-sm font-medium text-muted-foreground"
       >
-        <MapPin class="h-4 w-4 text-primary" />
+        <MapPin class="h-4 w-4 text-primary-strong" />
         {{ siteSettings.region }}
         <ChevronDown class="h-3.5 w-3.5" />
       </button>
@@ -136,7 +136,7 @@ async function handleLogout(): Promise<void> {
               class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-secondary transition-colors text-sm font-medium"
             >
               <div
-                class="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold"
+                class="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold"
               >
                 {{ user?.full_name?.[0]?.toUpperCase() || "U" }}
               </div>
@@ -170,21 +170,21 @@ async function handleLogout(): Promise<void> {
             class="p-2 rounded-full hover:bg-secondary transition-colors text-muted-foreground"
             title="Админ"
           >
-            <ShieldCheck class="h-5 w-5 text-primary" />
+            <ShieldCheck class="h-5 w-5 text-primary-strong" />
           </button>
         </RouterLink>
 
         <!-- Корзина — главная кнопка -->
         <RouterLink to="/cart">
           <button
-            class="relative flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-semibold text-sm px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95"
+            class="relative flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95"
             :class="{ 'animate-cart-bounce': cartBounce }"
           >
             <ShoppingCart class="h-5 w-5" />
             <span class="hidden sm:block">Корзина</span>
             <span
               v-if="cart.count > 0"
-              class="flex items-center justify-center bg-white text-primary text-xs font-bold rounded-full h-5 min-w-5 px-1 leading-none"
+              class="flex items-center justify-center bg-white text-primary-strong text-xs font-bold rounded-full h-5 min-w-5 px-1 leading-none"
             >
               {{ cart.count }}
             </span>
@@ -224,7 +224,7 @@ async function handleLogout(): Promise<void> {
         :key="cat"
         :to="`/?category=${cat}`"
         class="flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-secondary transition-colors hover:bg-border"
-        active-class="!bg-primary text-white"
+        active-class="!bg-primary text-primary-foreground"
         >{{ cat }}</RouterLink
       >
 
@@ -246,7 +246,7 @@ async function handleLogout(): Promise<void> {
             :key="cat"
             :to="`/?category=${cat}`"
             class="flex items-center rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary"
-            active-class="!bg-primary !text-white"
+            active-class="!bg-primary !text-primary-foreground"
             @click="closeCategoryMenu"
           >
             {{ cat }}
@@ -285,7 +285,7 @@ async function handleLogout(): Promise<void> {
             @click="mobileMenuOpen = false"
           >
             <div
-              class="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold"
+              class="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold"
             >
               {{ user?.full_name?.[0]?.toUpperCase() || "U" }}
             </div>
@@ -312,7 +312,7 @@ async function handleLogout(): Promise<void> {
         <RouterLink
           v-if="isAdmin"
           to="/admin"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-secondary text-sm font-medium text-primary"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-secondary text-sm font-medium text-primary-strong"
           @click="mobileMenuOpen = false"
         >
           <ShieldCheck class="h-4 w-4" />

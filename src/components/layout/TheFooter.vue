@@ -21,13 +21,13 @@ const { siteSettings } = useWebsiteSettings();
           <div class="flex items-center gap-3 mt-4">
             <a
               href="#"
-              class="p-2 rounded-full bg-secondary hover:bg-primary hover:text-white transition-colors"
+              class="p-2 rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-colors"
             >
               <Instagram class="h-4 w-4" />
             </a>
             <a
               href="#"
-              class="p-2 rounded-full bg-secondary hover:bg-primary hover:text-white transition-colors"
+              class="p-2 rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-colors"
             >
               <MessageCircle class="h-4 w-4" />
             </a>
@@ -43,7 +43,7 @@ const { siteSettings } = useWebsiteSettings();
             <li v-for="cat in ['Пиццы', 'Комбо', 'Закуски', 'Напитки', 'Десерты']" :key="cat">
               <RouterLink
                 :to="`/?category=${cat}`"
-                class="text-muted-foreground hover:text-primary transition-colors"
+                class="text-muted-foreground hover:text-primary-strong transition-colors"
                 >{{ cat }}</RouterLink
               >
             </li>
@@ -59,21 +59,21 @@ const { siteSettings } = useWebsiteSettings();
             <li>
               <RouterLink
                 to="/profile"
-                class="text-muted-foreground hover:text-primary transition-colors"
+                class="text-muted-foreground hover:text-primary-strong transition-colors"
                 >Профиль</RouterLink
               >
             </li>
             <li>
               <RouterLink
                 to="/orders"
-                class="text-muted-foreground hover:text-primary transition-colors"
+                class="text-muted-foreground hover:text-primary-strong transition-colors"
                 >Мои заказы</RouterLink
               >
             </li>
             <li>
               <RouterLink
                 to="/cart"
-                class="text-muted-foreground hover:text-primary transition-colors"
+                class="text-muted-foreground hover:text-primary-strong transition-colors"
                 >Корзина</RouterLink
               >
             </li>
@@ -87,11 +87,11 @@ const { siteSettings } = useWebsiteSettings();
           </h4>
           <ul class="space-y-3 text-sm text-muted-foreground">
             <li class="flex items-center gap-2">
-              <Phone class="h-4 w-4 text-primary flex-shrink-0" />
+              <Phone class="h-4 w-4 text-primary-strong flex-shrink-0" />
               {{ siteSettings.phone }}
             </li>
             <li class="flex items-center gap-2">
-              <MapPin class="h-4 w-4 text-primary flex-shrink-0" />
+              <MapPin class="h-4 w-4 text-primary-strong flex-shrink-0" />
               {{ siteSettings.address }}
             </li>
           </ul>

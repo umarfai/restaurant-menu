@@ -97,7 +97,7 @@ function selectCategory(cat: string): void {
       <section v-if="stories.length > 0" class="mt-5">
         <div class="mb-3 flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-600">Stories</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-strong">Stories</p>
             <h2 class="text-base font-bold">Курируемые подборки</h2>
           </div>
         </div>
@@ -123,7 +123,7 @@ function selectCategory(cat: string): void {
       <section class="mt-5 grid gap-3 sm:grid-cols-3">
         <div class="rounded-[24px] border border-border bg-card/80 p-4 shadow-sm backdrop-blur">
           <div
-            class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-orange-600"
+            class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-accent-foreground"
           >
             <Rocket class="h-4 w-4" />
           </div>
@@ -135,7 +135,7 @@ function selectCategory(cat: string): void {
 
         <div class="rounded-[24px] border border-border bg-card/80 p-4 shadow-sm backdrop-blur">
           <div
-            class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-600"
+            class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-accent-foreground"
           >
             <Flame class="h-4 w-4" />
           </div>
@@ -170,7 +170,7 @@ function selectCategory(cat: string): void {
               v-model="searchQuery"
               type="search"
               placeholder="Найти любимый товар..."
-              class="w-full rounded-full border border-border bg-background py-3 pl-10 pr-4 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+              class="w-full rounded-full border border-border bg-background py-3 pl-10 pr-4 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30"
             />
           </div>
 
@@ -200,7 +200,7 @@ function selectCategory(cat: string): void {
 
           <div v-if="hasNextPage" class="mt-6 flex justify-center">
             <button
-              class="rounded-full border-2 border-orange-500 px-8 py-3 text-sm font-bold text-orange-600 transition hover:bg-orange-500 hover:text-white disabled:opacity-50"
+              class="rounded-full border-2 border-primary px-8 py-3 text-sm font-bold text-foreground transition hover:bg-primary hover:text-primary-foreground disabled:opacity-50"
               :disabled="isFetchingNextPage"
               @click="() => fetchNextPage()"
             >

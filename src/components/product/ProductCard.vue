@@ -67,12 +67,12 @@ function getBadge(): { label: string; class: string } | null {
       <div class="flex items-center justify-between gap-3">
         <RouterLink :to="{ name: 'product', params: { id: product.id } }" class="block">
           <h3
-            class="text-sm font-extrabold leading-snug text-foreground transition hover:text-orange-600"
+            class="text-sm font-extrabold leading-snug text-foreground transition hover:text-primary-strong"
           >
             {{ product.name }}
           </h3>
         </RouterLink>
-        <div class="rounded-full bg-orange-50 px-2 py-1 text-[10px] font-semibold text-orange-600">
+        <div class="rounded-full bg-accent px-2 py-1 text-[10px] font-semibold text-accent-foreground">
           <Sparkles class="h-3 w-3" />
         </div>
       </div>
@@ -90,7 +90,7 @@ function getBadge(): { label: string; class: string } | null {
         </div>
 
         <button
-          class="flex items-center gap-1.5 rounded-full bg-orange-500 px-3.5 py-2 text-[11px] font-bold text-white shadow-md transition-all duration-200 hover:bg-orange-600 active:scale-95"
+          class="flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-[11px] font-bold text-primary-foreground shadow-md transition-all duration-200 hover:bg-primary/90 active:scale-95"
           :class="{ 'scale-95 opacity-75': adding }"
           @click.prevent="handleAddToCart"
         >

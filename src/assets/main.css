@@ -3,50 +3,52 @@
 @tailwind utilities;
 
 @layer base {
-  /* ===== ТОМАТО: дизайн-система =====
-     Основной цвет — томатно-красный (аппетит), фон — тёплый нейтральный.
-     Белый текст на primary: контраст ~5:1 (WCAG AA). */
+  /* ===== ПЕЧЬ & СЫР: дизайн-система =====
+     Основной цвет — сырно-жёлтый, текст на нём тёмный (контраст > 10:1).
+     --primary-strong — тот же бренд для текста и иконок на фоне
+     (в светлой теме тёмный янтарь, иначе жёлтый на белом не читается). */
   :root {
-    --background: 30 25% 97%;
-    --foreground: 20 14% 10%;
+    --background: 40 20% 97%;
+    --foreground: 24 12% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 20 14% 10%;
-    /* Томатный красный, ≈ #D2301E */
-    --primary: 6 75% 47%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 30 18% 92%;
-    --secondary-foreground: 20 12% 25%;
-    --muted: 30 18% 92%;
-    --muted-foreground: 20 8% 40%;
-    /* Мягкий кремовый — фон наведения */
-    --accent: 28 70% 93%;
-    --accent-foreground: 6 70% 32%;
-    --destructive: 0 84% 45%;
+    --card-foreground: 24 12% 9%;
+    --primary: 44 98% 55%;
+    --primary-foreground: 24 14% 9%;
+    --primary-strong: 32 90% 30%;
+    --secondary: 36 14% 92%;
+    --secondary-foreground: 24 10% 22%;
+    --muted: 36 14% 92%;
+    --muted-foreground: 28 8% 38%;
+    --accent: 44 90% 92%;
+    --accent-foreground: 32 80% 25%;
+    --destructive: 4 80% 46%;
     --destructive-foreground: 0 0% 100%;
-    --border: 30 15% 87%;
-    --input: 30 15% 87%;
-    --ring: 6 75% 47%;
+    --border: 36 12% 86%;
+    --input: 36 12% 86%;
+    --ring: 40 95% 45%;
     --radius: 1rem;
   }
 
+  /* Тёмная тема — угольная, как остывающая печь */
   .dark {
-    --background: 20 14% 6%;
-    --foreground: 30 20% 95%;
-    --card: 20 12% 11%;
-    --card-foreground: 30 20% 95%;
-    --primary: 6 78% 50%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 20 10% 17%;
-    --secondary-foreground: 30 10% 82%;
-    --muted: 20 10% 17%;
-    --muted-foreground: 25 8% 63%;
-    --accent: 10 30% 18%;
-    --accent-foreground: 8 85% 78%;
-    --destructive: 0 72% 50%;
+    --background: 24 10% 6%;
+    --foreground: 40 25% 95%;
+    --card: 24 9% 10%;
+    --card-foreground: 40 25% 95%;
+    --primary: 44 98% 56%;
+    --primary-foreground: 24 14% 8%;
+    --primary-strong: 44 98% 60%;
+    --secondary: 24 8% 15%;
+    --secondary-foreground: 40 10% 82%;
+    --muted: 24 8% 15%;
+    --muted-foreground: 35 8% 64%;
+    --accent: 40 30% 16%;
+    --accent-foreground: 44 95% 70%;
+    --destructive: 4 72% 52%;
     --destructive-foreground: 0 0% 100%;
-    --border: 20 10% 20%;
-    --input: 20 10% 20%;
-    --ring: 6 78% 50%;
+    --border: 24 8% 18%;
+    --input: 24 8% 18%;
+    --ring: 44 98% 56%;
   }
 }
 
@@ -57,7 +59,7 @@
 
   html {
     font-family:
-      "Nunito",
+      "Manrope",
       -apple-system,
       BlinkMacSystemFont,
       "Segoe UI",
@@ -69,12 +71,17 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  h1,
+  h2 {
+    @apply font-display tracking-tight;
+  }
 }
 
 @layer components {
   /* Кнопка «В корзину» */
   .btn-brand {
-    @apply bg-primary text-white font-semibold rounded-full px-5 py-2.5
+    @apply bg-primary text-primary-foreground font-semibold rounded-full px-5 py-2.5
            transition-all duration-200 active:scale-95
            hover:brightness-110 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
   }
@@ -87,7 +94,7 @@
 
   /* Бейдж «Хит», «Новинка», «Обновили», «Выгодно» */
   .badge-hit {
-    @apply bg-primary text-white;
+    @apply bg-primary text-primary-foreground;
   }
 
   .badge-new {
@@ -111,7 +118,7 @@
   }
 
   .cat-nav-item.active {
-    @apply bg-primary border-primary text-white font-semibold;
+    @apply bg-primary border-primary text-primary-foreground font-semibold;
   }
 
   /* Скроллбар тонкий */

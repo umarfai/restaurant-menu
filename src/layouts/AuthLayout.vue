@@ -8,7 +8,7 @@ import { ShoppingCart } from "lucide-vue-next";
     <div class="w-full max-w-md space-y-6">
       <div class="text-center">
         <RouterLink to="/" class="inline-flex items-center gap-2 text-2xl font-bold">
-          <ShoppingCart class="h-8 w-8 text-primary" />
+          <ShoppingCart class="h-8 w-8 text-primary-strong" />
           OnlineShop
         </RouterLink>
       </div>

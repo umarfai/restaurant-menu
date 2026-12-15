@@ -32,7 +32,7 @@ watch(
       <div class="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         <Card class="space-y-4 p-4">
           <div class="flex items-center gap-2 text-sm font-semibold">
-            <ImageIcon class="h-4 w-4 text-primary" />
+            <ImageIcon class="h-4 w-4 text-primary-strong" />
             Редактор stories
           </div>
           <div class="space-y-2">
@@ -68,7 +68,7 @@ watch(
               <div class="p-4">
                 <div class="mb-2 flex items-center justify-between gap-2">
                   <span
-                    class="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-bold uppercase text-primary"
+                    class="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-bold uppercase text-primary-strong"
                     >{{ s.category }}</span
                   >
                   <button

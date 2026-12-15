@@ -14,11 +14,13 @@
 
 ## DES-1. Свой бренд
 
-**Статус:** нужен SQL (`supabase/2026_12_15_brand_tomato.sql`).
+**Статус:** нужен SQL (`supabase/2026_12_15_brand_pech_i_syr.sql`).
 
-**Сделано:** бренд «Томато»; SVG-логотип `src/components/layout/BrandLogo.vue`
-и `public/favicon.svg`; палитра томатно-красная (светлая и тёмная) в
-`src/assets/main.css`; шрифт Nunito; палитра `dodo` удалена из Tailwind.
+**Сделано:** бренд «Печь & Сыр»; SVG-логотип (свод печи с огнём)
+`src/components/layout/BrandLogo.vue` и `public/favicon.svg`; палитра —
+сырно-жёлтый + угольный (светлая и тёмная) в `src/assets/main.css`, токен
+`primary-strong` для текста/иконок бренда; шрифты Unbounded (заголовки,
+`font-display`) и Manrope (текст); палитра `dodo` и оранжевые цвета удалены.
 Старые SQL-файлы (`schema.sql`, сиды) — история, не правятся.
 
 **Проблема:** палитра `dodo` в `tailwind.config.js`, название «Dodo Pizza» в

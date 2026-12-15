@@ -79,7 +79,7 @@ const onSubmit = handleSubmit(async (values) => {
 
     <p class="text-center text-sm text-muted-foreground">
       Нет аккаунта?
-      <RouterLink to="/auth/register" class="text-primary hover:underline">
+      <RouterLink to="/auth/register" class="text-primary-strong hover:underline">
         Зарегистрироваться
       </RouterLink>
     </p>

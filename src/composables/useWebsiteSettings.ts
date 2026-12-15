@@ -12,7 +12,7 @@ export type SiteSettings = {
 };
 
 export const defaultSiteSettings: SiteSettings = {
-  siteName: "Томато",
+  siteName: "Печь & Сыр",
   phone: "+7 (800) 700-90-10",
   region: "Астана",
   address: "Астана, пр. Республики 12",

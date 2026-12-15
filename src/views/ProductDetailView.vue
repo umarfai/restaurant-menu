@@ -132,7 +132,7 @@ function handleAddToCart(): void {
                 class="px-4 py-2 rounded-full text-sm font-medium border-2 transition-all duration-150"
                 :class="
                   selectedSize === size.value
-                    ? 'border-primary bg-primary text-white'
+                    ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-border bg-transparent hover:border-foreground'
                 "
                 @click="selectedSize = size.value"
@@ -150,7 +150,7 @@ function handleAddToCart(): void {
               <p class="text-3xl font-extrabold">{{ formatPrice(getPrice(product.price)) }}</p>
             </div>
             <button
-              class="flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold px-6 py-3 rounded-full transition-all duration-200 active:scale-95 text-base"
+              class="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-3 rounded-full transition-all duration-200 active:scale-95 text-base"
               @click="handleAddToCart"
             >
               <ShoppingCart class="h-5 w-5" />
@@ -164,7 +164,7 @@ function handleAddToCart(): void {
       <div v-else class="text-center py-20 space-y-3">
         <div class="text-6xl">🍕</div>
         <p class="text-xl font-semibold">Пицца не найдена</p>
-        <button class="text-primary hover:underline text-sm" @click="router.push('/')">
+        <button class="text-primary-strong hover:underline text-sm" @click="router.push('/')">
           Вернуться в меню
         </button>
       </div>

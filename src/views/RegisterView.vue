@@ -111,7 +111,7 @@ const onSubmit = handleSubmit(async (values) => {
 
     <p class="text-center text-sm text-muted-foreground">
       Уже есть аккаунт?
-      <RouterLink to="/auth/login" class="text-primary hover:underline"> Войти </RouterLink>
+      <RouterLink to="/auth/login" class="text-primary-strong hover:underline"> Войти </RouterLink>
     </p>
   </Card>
 </template>

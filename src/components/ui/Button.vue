@@ -28,7 +28,7 @@ const classes = computed(() =>
       "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80":
         props.variant === "secondary",
       "hover:bg-accent hover:text-accent-foreground": props.variant === "ghost",
-      "text-primary underline-offset-4 hover:underline": props.variant === "link",
+      "text-primary-strong underline-offset-4 hover:underline": props.variant === "link",
     },
     {
       "h-9 px-4 py-2": props.size === "default",

@@ -84,14 +84,14 @@ const onSubmit = handleSubmit(async (values) => {
         class="flex flex-col gap-4 px-4 py-5 md:flex-row md:items-center md:justify-between md:px-6"
       >
         <div>
-          <div class="mb-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-orange-200">
+          <div class="mb-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
             Fast premium checkout
           </div>
           <h1 class="text-2xl font-black md:text-3xl">Оформление заказа</h1>
         </div>
 
         <div class="flex items-center gap-2 text-xs text-slate-200">
-          <span class="rounded-full bg-orange-500/20 px-3 py-1">1. Корзина</span>
+          <span class="rounded-full bg-primary/20 px-3 py-1">1. Корзина</span>
           <span class="rounded-full bg-white/10 px-3 py-1">2. Адрес</span>
           <span class="rounded-full bg-white/10 px-3 py-1">3. Оплата</span>
         </div>
@@ -112,7 +112,7 @@ const onSubmit = handleSubmit(async (values) => {
           <div class="mb-4 flex items-center justify-between">
             <h2 class="text-base font-bold">Ваш заказ</h2>
             <span
-              class="rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-semibold uppercase text-orange-600"
+              class="rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold uppercase text-accent-foreground"
             >
               {{ items.length }} позиций
             </span>
@@ -186,9 +186,9 @@ const onSubmit = handleSubmit(async (values) => {
         </section>
 
         <section
-          class="rounded-[28px] border border-orange-200 bg-[linear-gradient(180deg,_rgba(255,92,0,0.08),_rgba(255,255,255,0.95))] p-4 shadow-sm md:p-5"
+          class="rounded-[28px] border border-border bg-accent/40 p-4 shadow-sm md:p-5"
         >
-          <div class="mb-3 text-sm font-semibold text-orange-700">Премиальный финиш</div>
+          <div class="mb-3 text-sm font-semibold text-accent-foreground">Премиальный финиш</div>
           <div class="space-y-2 text-sm text-muted-foreground">
             <div class="flex items-center justify-between">
               <span>Сервис</span>

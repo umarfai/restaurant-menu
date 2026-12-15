@@ -33,7 +33,7 @@ const current = computed({
 <template>
   <div class="space-y-6 px-3 py-4 md:px-0">
     <div class="flex items-center gap-2">
-      <ShieldCheck class="h-6 w-6 text-primary" />
+      <ShieldCheck class="h-6 w-6 text-primary-strong" />
       <h1 class="text-2xl font-bold">Админ-панель</h1>
     </div>
 
@@ -55,7 +55,7 @@ const current = computed({
               class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors"
               :class="
                 current === s.name
-                  ? 'bg-primary/10 text-primary'
+                  ? 'bg-primary/10 text-primary-strong'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               "
             >

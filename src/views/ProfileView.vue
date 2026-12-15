@@ -44,7 +44,7 @@ async function handleSave(): Promise<void> {
     <Card class="p-6 space-y-4">
       <div class="flex items-center gap-3">
         <div class="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-          <User class="h-6 w-6 text-primary" />
+          <User class="h-6 w-6 text-primary-strong" />
         </div>
         <div>
           <p class="font-semibold">{{ user?.full_name || "Пользователь" }}</p>
@@ -75,7 +75,7 @@ async function handleSave(): Promise<void> {
           <Package class="h-5 w-5" />
           Последние заказы
         </h2>
-        <RouterLink to="/orders" class="text-sm text-primary flex items-center hover:underline">
+        <RouterLink to="/orders" class="text-sm text-primary-strong flex items-center hover:underline">
           Все заказы <ChevronRight class="h-4 w-4" />
         </RouterLink>
       </div>
