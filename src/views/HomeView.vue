@@ -92,7 +92,7 @@ function selectCategory(cat: string): void {
 
 <template>
   <div
-    class="min-h-screen bg-background bg-[radial-gradient(circle_at_top,_hsl(var(--primary)/0.14),_transparent_34%)]"
+    class="min-h-screen bg-background bg-glow-top"
   >
     <div class="mx-auto max-w-7xl px-4 pb-14 pt-4 md:px-6 lg:px-8">
       <section v-if="stories.length > 0" class="mt-5">
@@ -126,7 +126,7 @@ function selectCategory(cat: string): void {
       </section>
 
       <section
-        class="mt-6 rounded-[28px] border border-border bg-card/90 p-3 shadow-[0_12px_40px_-30px_rgba(15,23,42,0.4)] backdrop-blur"
+        class="mt-6 rounded-panel border border-border bg-card/90 p-3 shadow-panel backdrop-blur"
       >
         <div class="flex flex-col gap-3 md:flex-row md:items-center">
           <div class="relative flex-1">
@@ -178,7 +178,7 @@ function selectCategory(cat: string): void {
 
         <div
           v-else
-          class="rounded-[28px] border border-dashed border-border bg-card/80 py-16 text-center"
+          class="rounded-panel border border-dashed border-border bg-card/80 py-16 text-center"
         >
           <div class="mb-3 text-5xl">🍕</div>
           <p class="text-lg font-semibold">Ничего не найдено</p>

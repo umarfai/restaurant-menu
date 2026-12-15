@@ -78,7 +78,7 @@ const onSubmit = handleSubmit(async (values) => {
 <template>
   <div class="mx-auto max-w-5xl space-y-6 px-3 py-4 md:px-0">
     <div
-      class="overflow-hidden rounded-[30px] border border-white/70 bg-[linear-gradient(135deg,_#1f2937_0%,_#111827_50%,_#172554_100%)] text-white shadow-[0_20px_70px_-35px_rgba(17,24,39,0.95)]"
+      class="overflow-hidden rounded-panel border border-white/70 bg-hero text-white shadow-hero"
     >
       <div
         class="flex flex-col gap-4 px-4 py-5 md:flex-row md:items-center md:justify-between md:px-6"
@@ -90,7 +90,7 @@ const onSubmit = handleSubmit(async (values) => {
           <h1 class="text-2xl font-black md:text-3xl">Оформление заказа</h1>
         </div>
 
-        <div class="flex items-center gap-2 text-xs text-slate-200">
+        <div class="flex items-center gap-2 text-xs text-white/80">
           <span class="rounded-full bg-primary/20 px-3 py-1">1. Корзина</span>
           <span class="rounded-full bg-white/10 px-3 py-1">2. Адрес</span>
           <span class="rounded-full bg-white/10 px-3 py-1">3. Оплата</span>
@@ -100,7 +100,7 @@ const onSubmit = handleSubmit(async (values) => {
 
     <div
       v-if="items.length === 0"
-      class="rounded-[28px] border border-dashed border-border bg-card py-12 text-center text-muted-foreground shadow-sm"
+      class="rounded-panel border border-dashed border-border bg-card py-12 text-center text-muted-foreground shadow-sm"
     >
       <p class="text-lg font-semibold text-foreground">Корзина пуста.</p>
       <p class="mt-2 text-sm">Добавьте товары перед оформлением.</p>
@@ -108,7 +108,7 @@ const onSubmit = handleSubmit(async (values) => {
 
     <form v-else class="grid gap-6 lg:grid-cols-[1fr_0.92fr]" @submit="onSubmit">
       <div class="space-y-6">
-        <section class="rounded-[28px] border border-border bg-card p-4 shadow-sm md:p-5">
+        <section class="rounded-panel border border-border bg-card p-4 shadow-sm md:p-5">
           <div class="mb-4 flex items-center justify-between">
             <h2 class="text-base font-bold">Ваш заказ</h2>
             <span
@@ -140,7 +140,7 @@ const onSubmit = handleSubmit(async (values) => {
           </div>
         </section>
 
-        <section class="rounded-[28px] border border-border bg-card p-4 shadow-sm md:p-5">
+        <section class="rounded-panel border border-border bg-card p-4 shadow-sm md:p-5">
           <h2 class="mb-4 text-base font-bold">Адрес доставки</h2>
 
           <div class="space-y-4">
@@ -177,7 +177,7 @@ const onSubmit = handleSubmit(async (values) => {
       </div>
 
       <aside class="space-y-6">
-        <section class="rounded-[28px] border border-border bg-card p-4 shadow-sm md:p-5">
+        <section class="rounded-panel border border-border bg-card p-4 shadow-sm md:p-5">
           <h2 class="mb-3 text-base font-bold">Способ оплаты</h2>
           <Select v-model="paymentMethod" v-bind="paymentMethodProps">
             <option value="card">Банковская карта</option>
@@ -186,7 +186,7 @@ const onSubmit = handleSubmit(async (values) => {
         </section>
 
         <section
-          class="rounded-[28px] border border-border bg-accent/40 p-4 shadow-sm md:p-5"
+          class="rounded-panel border border-border bg-accent/40 p-4 shadow-sm md:p-5"
         >
           <div class="mb-3 text-sm font-semibold text-accent-foreground">Премиальный финиш</div>
           <div class="space-y-2 text-sm text-muted-foreground">

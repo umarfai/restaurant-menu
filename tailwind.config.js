@@ -47,11 +47,21 @@ export default {
         sm: "calc(var(--radius) - 8px)",
         "2xl": "1rem",
         "3xl": "1.5rem",
+        /* крупные карточки-панели (оформление, главная) */
+        panel: "1.75rem",
+      },
+      backgroundImage: {
+        /* тёмный баннер в шапке страниц (оформление заказа) */
+        hero: "linear-gradient(135deg, hsl(var(--hero-from)) 0%, hsl(var(--hero-via)) 50%, hsl(var(--hero-to)) 100%)",
+        /* мягкое свечение бренда сверху страницы */
+        "glow-top": "radial-gradient(circle at top, hsl(var(--primary) / 0.14), transparent 34%)",
       },
       boxShadow: {
         card: "0 2px 12px 0 rgba(0,0,0,0.08)",
         "card-hover": "0 8px 24px 0 rgba(0,0,0,0.12)",
         header: "0 1px 0 0 hsl(var(--border))",
+        panel: "0 12px 40px -30px hsl(var(--hero-via) / 0.4)",
+        hero: "0 20px 70px -35px hsl(var(--hero-via) / 0.95)",
       },
       keyframes: {
         "cart-bounce": {
