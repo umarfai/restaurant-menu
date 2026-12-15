@@ -12,6 +12,18 @@ export const ORDER_STATUS_LABELS: Record<Order["status"], string> = {
   cancelled: "Отменён",
 };
 
+/** Порядок статусов при обработке заказа (без отмены) */
+export const ORDER_STATUS_FLOW: Order["status"][] = ["pending", "processing", "shipped", "delivered"];
+
+/** Цвет бейджа статуса */
+export const ORDER_STATUS_CLASS: Record<Order["status"], string> = {
+  pending: "bg-primary/10 text-primary border-transparent",
+  processing: "bg-secondary text-secondary-foreground border-transparent",
+  shipped: "bg-secondary text-secondary-foreground border-transparent",
+  delivered: "bg-emerald-500/10 text-emerald-600 border-transparent",
+  cancelled: "bg-muted text-muted-foreground border-transparent line-through",
+};
+
 export const PAYMENT_LABELS: Record<string, string> = {
   card: "Картой",
   cash: "Наличными",

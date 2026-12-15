@@ -1,30 +1,83 @@
 <script setup lang="ts">
-import Badge from "@/components/ui/Badge.vue";
-import Card from "@/components/ui/Card.vue";
-import { orderStatusLabels, useAdminOrders } from "@/composables/useAdminOrders";
-import { formatPrice } from "@/lib/utils";
+import AdminOrderRow from "@/components/admin/AdminOrderRow.vue";
+import Button from "@/components/ui/Button.vue";
+import Input from "@/components/ui/Input.vue";
+import Select from "@/components/ui/Select.vue";
+import Skeleton from "@/components/ui/Skeleton.vue";
+import { useAdminOrders, type StatusFilter } from "@/composables/useAdminOrders";
+import { ORDER_STATUS_LABELS } from "@/composables/useOrders";
+import { useToast } from "@/composables/useToast";
+import type { Order } from "@/types";
 
-const { orders, isLoading } = useAdminOrders();
+const { orders, filteredOrders, isLoading, isError, status, date, search, updateStatus } =
+  useAdminOrders();
+const { toast } = useToast();
+
+const statuses = Object.keys(ORDER_STATUS_LABELS) as Order["status"][];
+
+function setStatus(value: string): void {
+  status.value = value as StatusFilter;
+}
+
+function resetFilters(): void {
+  status.value = "all";
+  date.value = "";
+  search.value = "";
+}
+
+function changeStatus(order: Order, next: Order["status"]): void {
+  updateStatus.mutate(
+    { id: order.id, status: next },
+    {
+      onSuccess: () => toast({ title: `Статус: ${ORDER_STATUS_LABELS[next]}` }),
+      onError: (err) =>
+        toast({
+          title: "Не удалось изменить статус",
+          description: err instanceof Error ? err.message : String(err),
+          variant: "destructive",
+        }),
+    },
+  );
+}
 </script>
 
 <template>
-  <div class="space-y-3">
+  <div class="space-y-4">
     <h2 class="text-lg font-bold">Заказы</h2>
-    <div v-if="isLoading" class="text-muted-foreground">Загрузка заказов...</div>
+
+    <div class="grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+      <Input v-model="search" placeholder="Поиск по номеру" aria-label="Поиск по номеру" />
+      <Select
+        :model-value="status"
+        aria-label="Фильтр по статусу"
+        @update:model-value="setStatus"
+      >
+        <option value="all">Все статусы</option>
+        <option v-for="s in statuses" :key="s" :value="s">{{ ORDER_STATUS_LABELS[s] }}</option>
+      </Select>
+      <Input v-model="date" type="date" aria-label="Фильтр по дате" />
+      <Button variant="outline" @click="resetFilters">Сбросить</Button>
+    </div>
+
+    <div v-if="isLoading" class="space-y-2">
+      <Skeleton v-for="i in 4" :key="i" class="h-16 w-full" />
+    </div>
+    <p v-else-if="isError" class="text-sm text-destructive">
+      Не удалось загрузить заказы. Обновите страницу.
+    </p>
     <p v-else-if="!orders?.length" class="text-sm text-muted-foreground">Заказов пока нет.</p>
+    <p v-else-if="!filteredOrders.length" class="text-sm text-muted-foreground">
+      Ничего не найдено.
+    </p>
     <div v-else class="space-y-2">
-      <Card v-for="order in orders" :key="order.id" class="p-4">
-        <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-          <div>
-            <div class="text-sm font-semibold">Заказ №{{ order.id.slice(0, 6) }}</div>
-            <div class="text-xs text-muted-foreground">{{ order.address }}</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <Badge>{{ orderStatusLabels[order.status || "pending"] }}</Badge>
-            <span class="text-sm font-semibold">{{ formatPrice(order.total) }}</span>
-          </div>
-        </div>
-      </Card>
+      <p class="text-xs text-muted-foreground">Найдено: {{ filteredOrders.length }}</p>
+      <AdminOrderRow
+        v-for="order in filteredOrders"
+        :key="order.id"
+        :order="order"
+        :saving="updateStatus.isPending.value && updateStatus.variables.value?.id === order.id"
+        @change-status="changeStatus(order, $event)"
+      />
     </div>
   </div>
 </template>

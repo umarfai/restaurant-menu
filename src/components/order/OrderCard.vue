@@ -4,7 +4,7 @@ import Card from "@/components/ui/Card.vue";
 import Badge from "@/components/ui/Badge.vue";
 import Button from "@/components/ui/Button.vue";
 import { formatPrice, cn } from "@/lib/utils";
-import { ORDER_STATUS_LABELS, PAYMENT_LABELS } from "@/composables/useOrders";
+import { ORDER_STATUS_CLASS, ORDER_STATUS_LABELS, PAYMENT_LABELS } from "@/composables/useOrders";
 import { MapPin, CreditCard } from "lucide-vue-next";
 import type { Order } from "@/types";
 
@@ -14,14 +14,6 @@ const props = defineProps<{
 }>();
 
 defineEmits<{ cancel: [orderId: string] }>();
-
-const statusClass: Record<Order["status"], string> = {
-  pending: "bg-primary/10 text-primary border-transparent",
-  processing: "bg-secondary text-secondary-foreground border-transparent",
-  shipped: "bg-secondary text-secondary-foreground border-transparent",
-  delivered: "bg-emerald-500/10 text-emerald-600 border-transparent",
-  cancelled: "bg-muted text-muted-foreground border-transparent line-through",
-};
 
 const date = computed(() =>
   new Date(props.order.created_at).toLocaleString("ru-RU", {
@@ -42,7 +34,7 @@ const shortId = computed(() => props.order.id.slice(0, 8).toUpperCase());
         <p class="font-semibold">Заказ №{{ shortId }}</p>
         <p class="text-sm text-muted-foreground">{{ date }}</p>
       </div>
-      <Badge :class="cn(statusClass[order.status])">
+      <Badge :class="cn(ORDER_STATUS_CLASS[order.status])">
         {{ ORDER_STATUS_LABELS[order.status] ?? order.status }}
       </Badge>
     </div>
