@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
-import { ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { computed, ref } from "vue";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
 import { useCart } from "@/composables/useCart";
@@ -9,7 +9,9 @@ import { useToast } from "@/composables/useToast";
 import Skeleton from "@/components/ui/Skeleton.vue";
 import { formatPrice } from "@/lib/utils";
 import type { Product } from "@/types";
-import { ArrowLeft, ShoppingCart, Star } from "lucide-vue-next";
+import StateMessage from "@/components/ui/StateMessage.vue";
+import Button from "@/components/ui/Button.vue";
+import { ArrowLeft, Pizza, ShoppingCart, Star } from "lucide-vue-next";
 
 const route = useRoute();
 const router = useRouter();
@@ -18,18 +20,22 @@ const { toast } = useToast();
 
 const productId = route.params.id as string;
 
-const { data: product, isLoading } = useQuery<Product>({
+const { data: product, isLoading, isError, error, refetch } = useQuery<Product | null>({
   queryKey: ["product", productId],
   queryFn: async () => {
+    // maybeSingle: «не найдено» — это null, а не ошибка
     const { data, error } = await supabase
       .from("products")
       .select("*")
       .eq("id", productId)
-      .single();
+      .maybeSingle();
     if (error) throw error;
-    return data as Product;
+    return data as Product | null;
   },
 });
+
+// Код 22P02 — id не похож на uuid, показываем «не найдено»
+const isBadId = computed(() => (error.value as { code?: string } | null)?.code === "22P02");
 
 const selectedSize = ref("стандартная");
 const sizes = [
@@ -161,14 +167,25 @@ function handleAddToCart(): void {
         </div>
       </div>
 
+      <!-- Ошибка: неверный id (invalid input syntax) — тоже «не найдено» -->
+      <StateMessage
+        v-else-if="isError && !isBadId"
+        variant="error"
+        title="Не удалось загрузить товар"
+        @retry="refetch()"
+      />
+
       <!-- Не найдено -->
-      <div v-else class="text-center py-20 space-y-3">
-        <div class="text-6xl">🍕</div>
-        <p class="text-xl font-semibold">Пицца не найдена</p>
-        <button class="text-primary-strong hover:underline text-sm" @click="router.push('/')">
-          Вернуться в меню
-        </button>
-      </div>
+      <StateMessage
+        v-else
+        :icon="Pizza"
+        title="Товар не найден"
+        description="Возможно, его убрали из меню."
+      >
+        <RouterLink to="/">
+          <Button>Вернуться в меню</Button>
+        </RouterLink>
+      </StateMessage>
     </div>
   </div>
 </template>

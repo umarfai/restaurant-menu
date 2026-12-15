@@ -21,3 +21,25 @@ test("главная: товары загружаются, фильтр по к�
 
   await expect(productCards(page).first().locator("h3")).toHaveText(rows[0].name);
 });
+
+test("главная: ошибка загрузки меню и повтор", async ({ page }) => {
+  // Первые запросы товаров падают (с учётом повторов vue-query), потом сеть «возвращается»
+  let fail = true;
+  await page.route("**/rest/v1/products*", (route) =>
+    fail ? route.fulfill({ status: 500, body: "{}" }) : route.continue(),
+  );
+  await page.goto("/");
+
+  const error = page.getByTestId("state-error");
+  await expect(error).toContainText("Не удалось загрузить меню", { timeout: 15_000 });
+
+  fail = false;
+  await error.getByRole("button", { name: "Повторить" }).click();
+  await expect(productCards(page).first()).toBeVisible();
+  await expect(error).toHaveCount(0);
+});
+
+test("товар: несуществующий id — состояние «не найдено»", async ({ page }) => {
+  await page.goto("/product/00000000-0000-0000-0000-000000000000");
+  await expect(page.getByTestId("state-empty")).toContainText("Товар не найден");
+});

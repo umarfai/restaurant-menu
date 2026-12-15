@@ -7,9 +7,12 @@ import Skeleton from "@/components/ui/Skeleton.vue";
 import { useAdminOrders, type StatusFilter } from "@/composables/useAdminOrders";
 import { ORDER_STATUS_LABELS } from "@/composables/useOrders";
 import { useToast } from "@/composables/useToast";
+import StateMessage from "@/components/ui/StateMessage.vue";
+import { getErrorMessage } from "@/lib/errors";
+import { ClipboardList, SearchX } from "lucide-vue-next";
 import type { Order } from "@/types";
 
-const { orders, filteredOrders, isLoading, isError, status, date, search, updateStatus } =
+const { orders, filteredOrders, isLoading, isError, refetch, status, date, search, updateStatus } =
   useAdminOrders();
 const { toast } = useToast();
 
@@ -33,7 +36,7 @@ function changeStatus(order: Order, next: Order["status"]): void {
       onError: (err) =>
         toast({
           title: "Не удалось изменить статус",
-          description: err instanceof Error ? err.message : String(err),
+          description: getErrorMessage(err),
           variant: "destructive",
         }),
     },
@@ -62,13 +65,21 @@ function changeStatus(order: Order, next: Order["status"]): void {
     <div v-if="isLoading" class="space-y-2">
       <Skeleton v-for="i in 4" :key="i" class="h-16 w-full" />
     </div>
-    <p v-else-if="isError" class="text-sm text-destructive">
-      Не удалось загрузить заказы. Обновите страницу.
-    </p>
-    <p v-else-if="!orders?.length" class="text-sm text-muted-foreground">Заказов пока нет.</p>
-    <p v-else-if="!filteredOrders.length" class="text-sm text-muted-foreground">
-      Ничего не найдено.
-    </p>
+    <StateMessage
+      v-else-if="isError"
+      variant="error"
+      title="Не удалось загрузить заказы"
+      @retry="refetch()"
+    />
+    <StateMessage v-else-if="!orders?.length" :icon="ClipboardList" title="Заказов пока нет" />
+    <StateMessage
+      v-else-if="!filteredOrders.length"
+      :icon="SearchX"
+      title="Ничего не найдено"
+      description="Измените фильтры или сбросьте их."
+    >
+      <Button variant="outline" @click="resetFilters">Сбросить фильтры</Button>
+    </StateMessage>
     <div v-else class="space-y-2">
       <p class="text-xs text-muted-foreground">Найдено: {{ filteredOrders.length }}</p>
       <AdminOrderRow

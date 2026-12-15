@@ -13,8 +13,11 @@ test.describe("покупатель", () => {
     await expect(card).toBeVisible();
     await expect(card).toContainText(name);
 
-    page.once("dialog", (d) => d.accept());
     await card.getByRole("button", { name: "Отменить заказ" }).click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog).toContainText("Отменить заказ?");
+    await dialog.getByRole("button", { name: "Отменить заказ" }).click();
+    await expect(dialog).toHaveCount(0);
     await expect(card.getByRole("button", { name: "Отменить заказ" })).toHaveCount(0);
     await expect(card).toContainText("Отменён");
   });

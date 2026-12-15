@@ -2,6 +2,7 @@ import { computed } from "vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
 import { useToast } from "@/composables/useToast";
+import { ERROR_TEXT, getErrorMessage } from "@/lib/errors";
 import { defaultSiteSettings, type SiteSettings } from "@/composables/useWebsiteSettings";
 
 export type PromoSettings = { title: string; subtitle: string; image: string };
@@ -28,7 +29,7 @@ export function useAdminSettings() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const { data: rows } = useQuery({
+  const { data: rows, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-website-settings"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -64,7 +65,7 @@ export function useAdminSettings() {
       .upsert({ setting_key: key, setting_value: value }, { onConflict: "setting_key" });
 
     if (error) {
-      toast({ title: "Ошибка", description: error.message, variant: "destructive" });
+      toast({ title: ERROR_TEXT.save, description: getErrorMessage(error), variant: "destructive" });
       return;
     }
 
@@ -73,5 +74,5 @@ export function useAdminSettings() {
     toast({ title: successTitle });
   }
 
-  return { settings, defaults, saveSetting };
+  return { settings, defaults, isLoading, isError, refetch, saveSetting };
 }

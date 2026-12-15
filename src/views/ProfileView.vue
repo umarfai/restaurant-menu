@@ -7,6 +7,9 @@ import { useMyOrders } from "@/composables/useOrders";
 import Button from "@/components/ui/Button.vue";
 import Input from "@/components/ui/Input.vue";
 import Card from "@/components/ui/Card.vue";
+import Skeleton from "@/components/ui/Skeleton.vue";
+import StateMessage from "@/components/ui/StateMessage.vue";
+import { getErrorMessage } from "@/lib/errors";
 import OrderCard from "@/components/order/OrderCard.vue";
 import { User, Package, LogOut, ChevronRight } from "lucide-vue-next";
 
@@ -16,7 +19,7 @@ const { toast } = useToast();
 const editName = ref(user.value?.full_name ?? "");
 const saving = ref(false);
 
-const { data: orders } = useMyOrders();
+const { data: orders, isLoading: ordersLoading, isError: ordersError, refetch } = useMyOrders();
 const recentOrders = computed(() => (orders.value ?? []).slice(0, 3));
 
 async function handleSave(): Promise<void> {
@@ -26,8 +29,8 @@ async function handleSave(): Promise<void> {
     toast({ title: "Профиль обновлён" });
   } catch (err) {
     toast({
-      title: "Ошибка",
-      description: String(err),
+      title: "Не удалось сохранить профиль",
+      description: getErrorMessage(err),
       variant: "destructive",
     });
   } finally {
@@ -80,11 +83,29 @@ async function handleSave(): Promise<void> {
         </RouterLink>
       </div>
 
-      <div v-if="recentOrders.length === 0" class="text-center py-8 text-muted-foreground">
-        <p>У вас пока нет заказов</p>
+      <div v-if="ordersLoading" class="space-y-4">
+        <Skeleton v-for="i in 2" :key="i" class="h-40 w-full rounded-xl" />
       </div>
-
-      <OrderCard v-for="order in recentOrders" :key="order.id" :order="order" />
+      <StateMessage
+        v-else-if="ordersError"
+        variant="error"
+        compact
+        title="Не удалось загрузить заказы"
+        @retry="refetch()"
+      />
+      <StateMessage
+        v-else-if="recentOrders.length === 0"
+        :icon="Package"
+        compact
+        title="У вас пока нет заказов"
+      >
+        <RouterLink to="/">
+          <Button>Перейти в меню</Button>
+        </RouterLink>
+      </StateMessage>
+      <template v-else>
+        <OrderCard v-for="order in recentOrders" :key="order.id" :order="order" />
+      </template>
     </div>
   </div>
 </template>

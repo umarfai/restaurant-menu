@@ -10,7 +10,7 @@ export type AdminProfile = {
 
 /** Профили пользователей */
 export function useAdminUsers() {
-  const { data: users, isLoading } = useQuery({
+  const { data: users, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-users"],
     queryFn: async () => {
       const { data, error } = await supabase.from("profiles").select("*");
@@ -19,5 +19,5 @@ export function useAdminUsers() {
     },
   });
 
-  return { users, isLoading };
+  return { users, isLoading, isError, refetch };
 }

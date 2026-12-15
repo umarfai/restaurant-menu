@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
 import { useToast } from "@/composables/useToast";
+import { ERROR_TEXT, getErrorMessage } from "@/lib/errors";
 
 export type Story = {
   id: string;
@@ -17,7 +18,7 @@ export function useAdminStories() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const { data: stories } = useQuery({
+  const { data: stories, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-home-stories"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -53,7 +54,7 @@ export function useAdminStories() {
     });
 
     if (error) {
-      toast({ title: "Ошибка", description: error.message, variant: "destructive" });
+      toast({ title: ERROR_TEXT.save, description: getErrorMessage(error), variant: "destructive" });
       return false;
     }
 
@@ -65,11 +66,12 @@ export function useAdminStories() {
   async function removeStory(id: string): Promise<void> {
     const { error } = await supabase.from("home_stories").delete().eq("id", id);
     if (error) {
-      toast({ title: "Ошибка", description: error.message, variant: "destructive" });
+      toast({ title: ERROR_TEXT.delete, description: getErrorMessage(error), variant: "destructive" });
       return;
     }
     refresh();
+    toast({ title: "Story удалена" });
   }
 
-  return { stories, addStory, removeStory };
+  return { stories, isLoading, isError, refetch, addStory, removeStory };
 }

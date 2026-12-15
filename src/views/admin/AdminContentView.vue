@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, watch } from "vue";
+import { reactive, ref, watch } from "vue";
 import Button from "@/components/ui/Button.vue";
 import Card from "@/components/ui/Card.vue";
 import Input from "@/components/ui/Input.vue";
@@ -8,10 +8,34 @@ import ImageUpload from "@/components/admin/ImageUpload.vue";
 import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
 import { useAdminSettings, type PromoSettings } from "@/composables/useAdminSettings";
 import { useAdminStories, type StoryInput } from "@/composables/useAdminStories";
-import { Image as ImageIcon, Plus, Save, Trash2 } from "lucide-vue-next";
+import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
+import Skeleton from "@/components/ui/Skeleton.vue";
+import StateMessage from "@/components/ui/StateMessage.vue";
+import { Image as ImageIcon, Images, Plus, Save, Trash2 } from "lucide-vue-next";
 
-const { stories, addStory, removeStory } = useAdminStories();
-const { settings, saveSetting } = useAdminSettings();
+const {
+  stories,
+  isLoading: storiesLoading,
+  isError: storiesError,
+  refetch: refetchStories,
+  addStory,
+  removeStory,
+} = useAdminStories();
+const { settings, isError: settingsError, refetch: refetchSettings, saveSetting } =
+  useAdminSettings();
+
+// Удаление story — только после подтверждения
+const storyToDelete = ref<{ id: string; title: string } | null>(null);
+const confirmOpen = ref(false);
+
+function askRemove(s: { id: string; title: string }): void {
+  storyToDelete.value = s;
+  confirmOpen.value = true;
+}
+
+function confirmRemove(): void {
+  if (storyToDelete.value) removeStory(storyToDelete.value.id);
+}
 
 const emptyStory = (): StoryInput => ({ title: "", subtitle: "", image: "", category: "Пиццы" });
 const story = reactive(emptyStory());
@@ -63,7 +87,24 @@ watch(
           </Button>
         </Card>
 
-        <div class="space-y-2">
+        <div v-if="storiesLoading" class="space-y-2">
+          <Skeleton v-for="i in 3" :key="i" class="h-28 w-full" />
+        </div>
+        <StateMessage
+          v-else-if="storiesError"
+          variant="error"
+          compact
+          title="Не удалось загрузить stories"
+          @retry="refetchStories()"
+        />
+        <StateMessage
+          v-else-if="!stories?.length"
+          :icon="Images"
+          compact
+          title="Stories пока нет"
+          description="Добавьте первую story в редакторе."
+        />
+        <div v-else class="space-y-2">
           <Card v-for="s in stories" :key="s.id" class="overflow-hidden p-0">
             <div class="grid gap-0 md:grid-cols-[180px_1fr]">
               <img :src="s.image || PLACEHOLDER_IMAGE" :alt="s.title" class="h-full w-full object-cover" />
@@ -74,9 +115,9 @@ watch(
                     >{{ s.category }}</span
                   >
                   <button
-                    class="text-destructive"
+                    class="flex h-11 w-11 items-center justify-center rounded-md text-destructive hover:bg-destructive/10 sm:h-9 sm:w-9"
                     :aria-label="`Удалить ${s.title}`"
-                    @click="removeStory(s.id)"
+                    @click="askRemove(s)"
                   >
                     <Trash2 class="h-4 w-4" />
                   </button>
@@ -92,6 +133,14 @@ watch(
 
     <section class="space-y-3">
       <h2 class="text-lg font-bold">Промо-баннер</h2>
+      <StateMessage
+        v-if="settingsError"
+        variant="error"
+        compact
+        title="Не удалось загрузить настройки"
+        description="Сохранение перезапишет текущие значения. Сначала повторите загрузку."
+        @retry="refetchSettings()"
+      />
       <Card class="space-y-4 p-4">
         <div class="space-y-2">
           <label class="text-sm font-medium" for="promo-title">Заголовок</label>
@@ -111,5 +160,14 @@ watch(
         </Button>
       </Card>
     </section>
+
+    <ConfirmDialog
+      v-model:open="confirmOpen"
+      title="Удалить story?"
+      :description="`«${storyToDelete?.title ?? ''}» исчезнет с главной страницы.`"
+      confirm-text="Удалить"
+      destructive
+      @confirm="confirmRemove"
+    />
   </div>
 </template>

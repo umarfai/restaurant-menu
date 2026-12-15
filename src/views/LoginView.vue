@@ -6,6 +6,7 @@ import { toTypedSchema } from "@vee-validate/zod";
 import { z } from "zod";
 import { useAuth } from "@/composables/useAuth";
 import { useToast } from "@/composables/useToast";
+import { getErrorMessage } from "@/lib/errors";
 import Button from "@/components/ui/Button.vue";
 import Input from "@/components/ui/Input.vue";
 import Card from "@/components/ui/Card.vue";
@@ -38,8 +39,8 @@ const onSubmit = handleSubmit(async (values) => {
     router.push(redirect);
   } catch (err) {
     toast({
-      title: "Ошибка входа",
-      description: err instanceof Error ? err.message : "Неверный email или пароль",
+      title: "Не удалось войти",
+      description: getErrorMessage(err),
       variant: "destructive",
     });
   } finally {

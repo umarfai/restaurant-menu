@@ -7,7 +7,9 @@ import { useProducts } from "@/composables/useProducts";
 import ProductCard from "@/components/product/ProductCard.vue";
 import ProductCardSkeleton from "@/components/product/ProductCardSkeleton.vue";
 import { supabase } from "@/lib/supabaseClient";
-import { Search } from "lucide-vue-next";
+import StateMessage from "@/components/ui/StateMessage.vue";
+import Skeleton from "@/components/ui/Skeleton.vue";
+import { Pizza, Search } from "lucide-vue-next";
 import type { ProductFilters as Filters } from "@/types";
 
 const route = useRoute();
@@ -70,7 +72,8 @@ const filters = computed<Filters>(() => ({
   max_price: undefined,
 }));
 
-const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useProducts(filters);
+const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, refetch } =
+  useProducts(filters);
 
 const products = computed(() => data.value?.pages.flatMap((p) => p.products) ?? []);
 
@@ -108,7 +111,7 @@ function selectCategory(cat: string): void {
     class="min-h-screen bg-background bg-glow-top"
   >
     <div class="mx-auto max-w-7xl px-4 pb-14 pt-4 md:px-6 lg:px-8">
-      <section v-if="stories.length > 0" class="mt-5">
+      <section v-if="storiesLoading || stories.length > 0" class="mt-5">
         <div class="mb-3 flex items-center justify-between">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-strong">Stories</p>
@@ -116,7 +119,12 @@ function selectCategory(cat: string): void {
           </div>
         </div>
 
-        <div v-if="storiesLoading" class="text-sm text-muted-foreground">Загрузка stories...</div>
+        <div v-if="storiesLoading" class="flex gap-4 overflow-hidden pb-3 md:gap-6">
+          <div v-for="i in 6" :key="i" class="flex w-20 flex-shrink-0 flex-col items-center gap-2 md:w-24">
+            <Skeleton class="h-20 w-20 rounded-full md:h-24 md:w-24" />
+            <Skeleton class="h-3 w-14" />
+          </div>
+        </div>
         <div v-else class="flex gap-4 overflow-x-auto pb-3 md:gap-6">
           <div
             v-for="story in stories"
@@ -177,6 +185,13 @@ function selectCategory(cat: string): void {
           <ProductCardSkeleton v-for="i in 8" :key="i" />
         </div>
 
+        <StateMessage
+          v-else-if="isError"
+          variant="error"
+          title="Не удалось загрузить меню"
+          @retry="refetch()"
+        />
+
         <template v-else-if="products.length > 0">
           <div class="grid grid-cols-2 gap-3 md:gap-4 sm:grid-cols-3 xl:grid-cols-4">
             <ProductCard v-for="product in products" :key="product.id" :product="product" />
@@ -193,16 +208,12 @@ function selectCategory(cat: string): void {
           </div>
         </template>
 
-        <div
+        <StateMessage
           v-else
-          class="rounded-panel border border-dashed border-border bg-card/80 py-16 text-center"
-        >
-          <div class="mb-3 text-5xl">🍕</div>
-          <p class="text-lg font-semibold">Ничего не найдено</p>
-          <p class="mt-1 text-sm text-muted-foreground">
-            Попробуйте другой запрос или выберите другую категорию.
-          </p>
-        </div>
+          :icon="Pizza"
+          title="Ничего не найдено"
+          description="Попробуйте другой запрос или выберите другую категорию."
+        />
       </section>
     </div>
   </div>

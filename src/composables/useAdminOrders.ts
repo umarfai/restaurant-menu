@@ -14,7 +14,7 @@ export function orderNumber(id: string): string {
 export function useAdminOrders() {
   const queryClient = useQueryClient();
 
-  const { data: orders, isLoading, isError } = useQuery({
+  const { data: orders, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-orders"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -58,7 +58,7 @@ export function useAdminOrders() {
     },
   });
 
-  return { orders, filteredOrders, isLoading, isError, status, date, search, updateStatus };
+  return { orders, filteredOrders, isLoading, isError, refetch, status, date, search, updateStatus };
 }
 
 /** Дата заказа в локальном времени в формате YYYY-MM-DD */

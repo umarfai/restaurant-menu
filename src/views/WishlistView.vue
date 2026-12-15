@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { RouterLink } from "vue-router";
 import { useWishlist } from "@/composables/useWishlist";
 import ProductCard from "@/components/product/ProductCard.vue";
 import ProductCardSkeleton from "@/components/product/ProductCardSkeleton.vue";
+import StateMessage from "@/components/ui/StateMessage.vue";
+import Button from "@/components/ui/Button.vue";
 import { Heart } from "lucide-vue-next";
 
-const { wishlistItems, isLoading } = useWishlist();
+const { wishlistItems, isLoading, isError, refetch } = useWishlist();
 </script>
 
 <template>
@@ -21,6 +24,13 @@ const { wishlistItems, isLoading } = useWishlist();
       <ProductCardSkeleton v-for="i in 4" :key="i" />
     </div>
 
+    <StateMessage
+      v-else-if="isError"
+      variant="error"
+      title="Не удалось загрузить избранное"
+      @retry="refetch()"
+    />
+
     <div
       v-else-if="wishlistItems && wishlistItems.length > 0"
       class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
@@ -28,10 +38,15 @@ const { wishlistItems, isLoading } = useWishlist();
       <ProductCard v-for="product in wishlistItems" :key="product.id" :product="product" />
     </div>
 
-    <div v-else class="text-center py-12 text-muted-foreground">
-      <Heart class="h-12 w-12 mx-auto mb-4 opacity-50" />
-      <p class="text-lg">Список избранного пуст</p>
-      <p class="text-sm mt-1">Добавляйте товары, нажимая на сердечко</p>
-    </div>
+    <StateMessage
+      v-else
+      :icon="Heart"
+      title="Список избранного пуст"
+      description="Добавляйте товары, нажимая на сердечко."
+    >
+      <RouterLink to="/">
+        <Button>Перейти в меню</Button>
+      </RouterLink>
+    </StateMessage>
   </div>
 </template>

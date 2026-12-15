@@ -3,16 +3,24 @@ import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
 import { useCart } from "@/composables/useCart";
 import { formatPrice } from "@/lib/utils";
 import Button from "@/components/ui/Button.vue";
-import { Minus, Plus, Trash2 } from "lucide-vue-next";
+import StateMessage from "@/components/ui/StateMessage.vue";
+import { RouterLink } from "vue-router";
+import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-vue-next";
 
 const { items, total, removeItem, updateQuantity } = useCart();
 </script>
 
 <template>
-  <div v-if="items.length === 0" class="text-center py-12 text-muted-foreground">
-    <p class="text-lg">Корзина пуста</p>
-    <p class="text-sm mt-2">Добавьте товары из каталога</p>
-  </div>
+  <StateMessage
+    v-if="items.length === 0"
+    :icon="ShoppingCart"
+    title="Корзина пуста"
+    description="Добавьте товары из каталога."
+  >
+    <RouterLink to="/">
+      <Button>Перейти в меню</Button>
+    </RouterLink>
+  </StateMessage>
 
   <div v-else class="space-y-4">
     <TransitionGroup

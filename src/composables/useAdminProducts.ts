@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
 import { useToast } from "@/composables/useToast";
+import { ERROR_TEXT, getErrorMessage } from "@/lib/errors";
 import type { Product } from "@/types";
 
 export type ProductPayload = Pick<
@@ -38,13 +39,15 @@ export function useAdminProducts() {
       toast({ title: id ? "Товар обновлён" : "Товар добавлен" });
     },
     onError: (err) => {
-      toast({ title: "Ошибка", description: String(err), variant: "destructive" });
+      toast({ title: ERROR_TEXT.save, description: getErrorMessage(err), variant: "destructive" });
     },
   });
 
   return {
     products: productsQuery.data,
     isLoading: productsQuery.isLoading,
+    isError: productsQuery.isError,
+    refetch: productsQuery.refetch,
     saveProduct: saveMutation.mutateAsync,
     isSaving: saveMutation.isPending,
   };

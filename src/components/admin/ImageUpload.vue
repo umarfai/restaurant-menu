@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getErrorMessage } from "@/lib/errors";
 import { ref } from "vue";
 import Button from "@/components/ui/Button.vue";
 import { useToast } from "@/composables/useToast";
@@ -26,8 +27,11 @@ async function onChange(e: Event): Promise<void> {
   try {
     model.value = await uploadImage(file, props.folder);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    toast({ title: "Не удалось загрузить фото", description: message, variant: "destructive" });
+    toast({
+      title: "Не удалось загрузить фото",
+      description: getErrorMessage(err),
+      variant: "destructive",
+    });
   } finally {
     isUploading.value = false;
   }

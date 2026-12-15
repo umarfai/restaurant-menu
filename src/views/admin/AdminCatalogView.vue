@@ -9,11 +9,13 @@ import ProductForm from "@/components/admin/ProductForm.vue";
 import { useAdminCategories } from "@/composables/useAdminCategories";
 import { useAdminProducts } from "@/composables/useAdminProducts";
 import { formatPrice } from "@/lib/utils";
-import { Pencil, Plus } from "lucide-vue-next";
+import Skeleton from "@/components/ui/Skeleton.vue";
+import StateMessage from "@/components/ui/StateMessage.vue";
+import { PackageOpen, Pencil, Plus } from "lucide-vue-next";
 import type { Product } from "@/types";
 
 const { categories } = useAdminCategories();
-const { products, isLoading } = useAdminProducts();
+const { products, isLoading, isError, refetch } = useAdminProducts();
 
 const categoryNames = computed(() => (categories.value ?? []).map((c) => c.name));
 const activeCategory = ref("Пиццы");
@@ -96,10 +98,22 @@ function closeForm(): void {
       />
     </Transition>
 
-    <div v-if="isLoading" class="text-muted-foreground">Загрузка...</div>
-    <p v-else-if="!filteredProducts.length" class="text-sm text-muted-foreground">
-      В этой категории пока нет товаров.
-    </p>
+    <div v-if="isLoading" class="space-y-2">
+      <Skeleton v-for="i in 4" :key="i" class="h-20 w-full" />
+    </div>
+    <StateMessage
+      v-else-if="isError"
+      variant="error"
+      title="Не удалось загрузить товары"
+      @retry="refetch()"
+    />
+    <StateMessage
+      v-else-if="!filteredProducts.length"
+      :icon="PackageOpen"
+      title="В этой категории пока нет товаров"
+    >
+      <Button @click="openForm(null)">Добавить товар</Button>
+    </StateMessage>
     <div v-else class="space-y-2">
       <Card v-for="p in filteredProducts" :key="p.id" class="flex items-center gap-4 p-4">
         <img :src="p.image_url || PLACEHOLDER_IMAGE" :alt="p.name" class="h-12 w-12 shrink-0 rounded object-cover" />

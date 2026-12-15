@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
 import { useToast } from "@/composables/useToast";
+import { ERROR_TEXT, getErrorMessage } from "@/lib/errors";
 
 export type Category = {
   id: number;
@@ -23,7 +24,7 @@ export function useAdminCategories() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const { data: categories } = useQuery({
+  const { data: categories, isError, refetch } = useQuery({
     queryKey: ["catalog-categories"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -50,7 +51,7 @@ export function useAdminCategories() {
     });
 
     if (error) {
-      toast({ title: "Ошибка", description: error.message, variant: "destructive" });
+      toast({ title: ERROR_TEXT.save, description: getErrorMessage(error), variant: "destructive" });
       return false;
     }
 
@@ -60,5 +61,5 @@ export function useAdminCategories() {
     return true;
   }
 
-  return { categories, addCategory };
+  return { categories, isError, refetch, addCategory };
 }

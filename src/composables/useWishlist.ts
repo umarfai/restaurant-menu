@@ -8,7 +8,12 @@ export function useWishlist() {
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: wishlistItems, isLoading } = useQuery({
+  const {
+    data: wishlistItems,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: computed(() => ["wishlist", user.value?.id]),
     queryFn: async () => {
       if (!user.value) return [];
@@ -33,11 +38,10 @@ export function useWishlist() {
         .eq("product_id", productId)
         .single();
 
-      if (existing) {
-        await supabase.from("wishlist").delete().eq("id", existing.id);
-      } else {
-        await supabase.from("wishlist").insert({ user_id: user.value.id, product_id: productId });
-      }
+      const { error } = existing
+        ? await supabase.from("wishlist").delete().eq("id", existing.id)
+        : await supabase.from("wishlist").insert({ user_id: user.value.id, product_id: productId });
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["wishlist"] });
@@ -51,6 +55,8 @@ export function useWishlist() {
   return {
     wishlistItems,
     isLoading,
+    isError,
+    refetch,
     toggleWishlist,
     isInWishlist,
   };

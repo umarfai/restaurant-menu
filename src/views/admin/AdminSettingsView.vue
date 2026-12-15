@@ -6,9 +6,11 @@ import Input from "@/components/ui/Input.vue";
 import Textarea from "@/components/ui/Textarea.vue";
 import { useAdminSettings, type DeliverySettings } from "@/composables/useAdminSettings";
 import type { SiteSettings } from "@/composables/useWebsiteSettings";
+import Skeleton from "@/components/ui/Skeleton.vue";
+import StateMessage from "@/components/ui/StateMessage.vue";
 import { MapPinned, Pencil } from "lucide-vue-next";
 
-const { settings, defaults, saveSetting } = useAdminSettings();
+const { settings, defaults, isLoading, isError, refetch, saveSetting } = useAdminSettings();
 
 const delivery = reactive<DeliverySettings>({ ...settings.value.delivery_zones });
 const site = reactive<SiteSettings>({ ...settings.value.site_settings });
@@ -42,7 +44,17 @@ function saveSite(): void {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div v-if="isLoading" class="space-y-4">
+    <Skeleton class="h-40 w-full" />
+    <Skeleton class="h-72 w-full" />
+  </div>
+  <StateMessage
+    v-else-if="isError"
+    variant="error"
+    title="Не удалось загрузить настройки"
+    @retry="refetch()"
+  />
+  <div v-else class="space-y-6">
     <section class="space-y-3">
       <h2 class="text-lg font-bold">Зоны доставки</h2>
       <Card class="space-y-4 p-4">

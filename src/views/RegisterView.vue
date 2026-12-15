@@ -6,6 +6,7 @@ import { toTypedSchema } from "@vee-validate/zod";
 import { z } from "zod";
 import { useAuth } from "@/composables/useAuth";
 import { useToast } from "@/composables/useToast";
+import { getErrorMessage } from "@/lib/errors";
 import Button from "@/components/ui/Button.vue";
 import Input from "@/components/ui/Input.vue";
 import Card from "@/components/ui/Card.vue";
@@ -49,8 +50,8 @@ const onSubmit = handleSubmit(async (values) => {
     router.push({ name: "login" });
   } catch (err) {
     toast({
-      title: "Ошибка регистрации",
-      description: err instanceof Error ? err.message : "Попробуйте позже",
+      title: "Не удалось зарегистрироваться",
+      description: getErrorMessage(err),
       variant: "destructive",
     });
   } finally {

@@ -2,7 +2,7 @@
 import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import { z } from "zod";
-import { useRouter } from "vue-router";
+import { RouterLink, useRouter } from "vue-router";
 import { useCart } from "@/composables/useCart";
 import { useAuth } from "@/composables/useAuth";
 import { useToast } from "@/composables/useToast";
@@ -11,6 +11,9 @@ import { formatPrice } from "@/lib/utils";
 import Button from "@/components/ui/Button.vue";
 import Input from "@/components/ui/Input.vue";
 import Select from "@/components/ui/Select.vue";
+import StateMessage from "@/components/ui/StateMessage.vue";
+import { getErrorMessage } from "@/lib/errors";
+import { ShoppingCart } from "lucide-vue-next";
 import { ref } from "vue";
 
 const router = useRouter();
@@ -58,15 +61,15 @@ const onSubmit = handleSubmit(async (values) => {
       p_payment_method: values.payment_method,
     });
 
-    if (error) throw new Error(error.message);
+    if (error) throw error;
 
     clearCart();
     toast({ title: "Заказ оформлен!", description: "Спасибо за покупку" });
     router.push({ name: "orders" });
   } catch (err) {
     toast({
-      title: "Ошибка оформления",
-      description: String(err),
+      title: "Не удалось оформить заказ",
+      description: getErrorMessage(err),
       variant: "destructive",
     });
   } finally {
@@ -98,13 +101,16 @@ const onSubmit = handleSubmit(async (values) => {
       </div>
     </div>
 
-    <div
+    <StateMessage
       v-if="items.length === 0"
-      class="rounded-panel border border-dashed border-border bg-card py-12 text-center text-muted-foreground shadow-sm"
+      :icon="ShoppingCart"
+      title="Корзина пуста"
+      description="Добавьте товары перед оформлением."
     >
-      <p class="text-lg font-semibold text-foreground">Корзина пуста.</p>
-      <p class="mt-2 text-sm">Добавьте товары перед оформлением.</p>
-    </div>
+      <RouterLink to="/">
+        <Button>Перейти в меню</Button>
+      </RouterLink>
+    </StateMessage>
 
     <form v-else class="grid gap-6 lg:grid-cols-[1fr_0.92fr]" @submit="onSubmit">
       <div class="space-y-6">
