@@ -1,58 +1,52 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  /* ===== DODO PIZZA DESIGN SYSTEM ===== */
+  /* ===== ТОМАТО: дизайн-система =====
+     Основной цвет — томатно-красный (аппетит), фон — тёплый нейтральный.
+     Белый текст на primary: контраст ~5:1 (WCAG AA). */
   :root {
-    /* Dodo: светло-серый фон страницы */
-    --background: 220 14% 96%;
-    /* Карточки — белые */
+    --background: 30 25% 97%;
+    --foreground: 20 14% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 220 15% 12%;
-    /* Основной текст — почти чёрный */
-    --foreground: 220 15% 12%;
-    /* Акцент — фирменный оранжевый Dodo #FF5C00 */
-    --primary: 22 100% 50%;
+    --card-foreground: 20 14% 10%;
+    /* Томатный красный, ≈ #D2301E */
+    --primary: 6 75% 47%;
     --primary-foreground: 0 0% 100%;
-    /* Вторичные элементы */
-    --secondary: 220 14% 92%;
-    --secondary-foreground: 220 15% 30%;
-    --muted: 220 14% 92%;
-    --muted-foreground: 220 10% 50%;
-    --accent: 22 100% 50%;
-    --accent-foreground: 0 0% 100%;
-    /* Опасные действия — красный */
-    --destructive: 0 84% 56%;
+    --secondary: 30 18% 92%;
+    --secondary-foreground: 20 12% 25%;
+    --muted: 30 18% 92%;
+    --muted-foreground: 20 8% 40%;
+    /* Мягкий кремовый — фон наведения */
+    --accent: 28 70% 93%;
+    --accent-foreground: 6 70% 32%;
+    --destructive: 0 84% 45%;
     --destructive-foreground: 0 0% 100%;
-    /* Бордеры очень лёгкие */
-    --border: 220 13% 88%;
-    --input: 220 13% 88%;
-    --ring: 22 100% 50%;
-    /* Скругления как у Dodo */
+    --border: 30 15% 87%;
+    --input: 30 15% 87%;
+    --ring: 6 75% 47%;
     --radius: 1rem;
   }
 
   .dark {
-    --background: 220 20% 8%;
-    --foreground: 0 0% 95%;
-    --card: 220 18% 13%;
-    --card-foreground: 0 0% 95%;
-    --primary: 22 100% 50%;
+    --background: 20 14% 6%;
+    --foreground: 30 20% 95%;
+    --card: 20 12% 11%;
+    --card-foreground: 30 20% 95%;
+    --primary: 6 78% 50%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 18% 18%;
-    --secondary-foreground: 0 0% 80%;
-    --muted: 220 18% 18%;
-    --muted-foreground: 220 10% 55%;
-    --accent: 22 100% 50%;
-    --accent-foreground: 0 0% 100%;
+    --secondary: 20 10% 17%;
+    --secondary-foreground: 30 10% 82%;
+    --muted: 20 10% 17%;
+    --muted-foreground: 25 8% 63%;
+    --accent: 10 30% 18%;
+    --accent-foreground: 8 85% 78%;
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 18% 22%;
-    --input: 220 18% 22%;
-    --ring: 22 100% 50%;
+    --border: 20 10% 20%;
+    --input: 20 10% 20%;
+    --ring: 6 78% 50%;
   }
 }
 
@@ -63,7 +57,7 @@
 
   html {
     font-family:
-      "Inter",
+      "Nunito",
       -apple-system,
       BlinkMacSystemFont,
       "Segoe UI",
@@ -78,14 +72,14 @@
 }
 
 @layer components {
-  /* Кнопка «В корзину» — фирменная Dodo */
-  .btn-dodo {
+  /* Кнопка «В корзину» */
+  .btn-brand {
     @apply bg-primary text-white font-semibold rounded-full px-5 py-2.5
            transition-all duration-200 active:scale-95
            hover:brightness-110 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
   }
 
-  /* Карточка продукта как у Dodo */
+  /* Карточка продукта */
   .pizza-card {
     @apply bg-card rounded-2xl overflow-hidden cursor-pointer
            transition-all duration-200 hover:-translate-y-1 hover:shadow-lg;
@@ -108,7 +102,7 @@
     @apply bg-yellow-500 text-white;
   }
 
-  /* Горизонтальная навигация категорий (Dodo-стиль) */
+  /* Горизонтальная навигация категорий */
   .cat-nav-item {
     @apply px-4 py-2 rounded-full text-sm font-medium
            text-muted-foreground transition-all duration-150
@@ -117,7 +111,7 @@
   }
 
   .cat-nav-item.active {
-    @apply bg-dodo-orange border-dodo-orange text-white font-semibold;
+    @apply bg-primary border-primary text-white font-semibold;
   }
 
   /* Скроллбар тонкий */

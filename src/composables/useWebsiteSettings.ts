@@ -12,7 +12,7 @@ export type SiteSettings = {
 };
 
 export const defaultSiteSettings: SiteSettings = {
-  siteName: "Dodo Pizza",
+  siteName: "Томато",
   phone: "+7 (800) 700-90-10",
   region: "Астана",
   address: "Астана, пр. Республики 12",

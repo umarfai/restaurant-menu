@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        sans: ["Nunito", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
       },
       colors: {
         /* shadcn-vue CSS переменные */
@@ -37,15 +37,6 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
-        },
-        /* Dodo фирменная палитра */
-        dodo: {
-          orange: "#FF5C00",
-          "orange-hover": "#E85200",
-          dark: "#1D1D1F",
-          gray: "#F2F3F5",
-          bg: "#F2F3F5",
-          "gray-text": "#7E7E7E",
         },
       },
       borderRadius: {

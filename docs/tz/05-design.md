@@ -14,7 +14,12 @@
 
 ## DES-1. Свой бренд
 
-**Статус:** ожидает.
+**Статус:** нужен SQL (`supabase/2026_12_15_brand_tomato.sql`).
+
+**Сделано:** бренд «Томато»; SVG-логотип `src/components/layout/BrandLogo.vue`
+и `public/favicon.svg`; палитра томатно-красная (светлая и тёмная) в
+`src/assets/main.css`; шрифт Nunito; палитра `dodo` удалена из Tailwind.
+Старые SQL-файлы (`schema.sql`, сиды) — история, не правятся.
 
 **Проблема:** палитра `dodo` в `tailwind.config.js`, название «Dodo Pizza» в
 `website_settings`, `brand default 'Dodo'`, товар «Додо Mix». Сайт выглядит как копия.

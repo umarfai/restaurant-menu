@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
+import BrandLogo from "@/components/layout/BrandLogo.vue";
 import { useWebsiteSettings } from "@/composables/useWebsiteSettings";
 import { Phone, MapPin, Instagram, MessageCircle } from "lucide-vue-next";
 
@@ -12,17 +13,7 @@ const { siteSettings } = useWebsiteSettings();
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
         <!-- Бренд -->
         <div class="md:col-span-1">
-          <div class="flex items-center gap-2 mb-3">
-            <div class="w-9 h-9 rounded-full bg-dodo-orange flex items-center justify-center">
-              <span class="text-white font-bold text-lg leading-none">D</span>
-            </div>
-            <span class="font-bold text-lg"
-              >{{ siteSettings.siteName.split(" ")[0] }}
-              <span class="text-dodo-orange">{{
-                siteSettings.siteName.split(" ").slice(1).join(" ")
-              }}</span></span
-            >
-          </div>
+          <BrandLogo class="mb-3" />
           <p class="text-sm text-muted-foreground leading-relaxed">
             {{ siteSettings.siteTagline }}
           </p>
@@ -30,13 +21,13 @@ const { siteSettings } = useWebsiteSettings();
           <div class="flex items-center gap-3 mt-4">
             <a
               href="#"
-              class="p-2 rounded-full bg-secondary hover:bg-dodo-orange hover:text-white transition-colors"
+              class="p-2 rounded-full bg-secondary hover:bg-primary hover:text-white transition-colors"
             >
               <Instagram class="h-4 w-4" />
             </a>
             <a
               href="#"
-              class="p-2 rounded-full bg-secondary hover:bg-dodo-orange hover:text-white transition-colors"
+              class="p-2 rounded-full bg-secondary hover:bg-primary hover:text-white transition-colors"
             >
               <MessageCircle class="h-4 w-4" />
             </a>
@@ -52,7 +43,7 @@ const { siteSettings } = useWebsiteSettings();
             <li v-for="cat in ['Пиццы', 'Комбо', 'Закуски', 'Напитки', 'Десерты']" :key="cat">
               <RouterLink
                 :to="`/?category=${cat}`"
-                class="text-muted-foreground hover:text-dodo-orange transition-colors"
+                class="text-muted-foreground hover:text-primary transition-colors"
                 >{{ cat }}</RouterLink
               >
             </li>
@@ -68,21 +59,21 @@ const { siteSettings } = useWebsiteSettings();
             <li>
               <RouterLink
                 to="/profile"
-                class="text-muted-foreground hover:text-dodo-orange transition-colors"
+                class="text-muted-foreground hover:text-primary transition-colors"
                 >Профиль</RouterLink
               >
             </li>
             <li>
               <RouterLink
                 to="/orders"
-                class="text-muted-foreground hover:text-dodo-orange transition-colors"
+                class="text-muted-foreground hover:text-primary transition-colors"
                 >Мои заказы</RouterLink
               >
             </li>
             <li>
               <RouterLink
                 to="/cart"
-                class="text-muted-foreground hover:text-dodo-orange transition-colors"
+                class="text-muted-foreground hover:text-primary transition-colors"
                 >Корзина</RouterLink
               >
             </li>
@@ -96,11 +87,11 @@ const { siteSettings } = useWebsiteSettings();
           </h4>
           <ul class="space-y-3 text-sm text-muted-foreground">
             <li class="flex items-center gap-2">
-              <Phone class="h-4 w-4 text-dodo-orange flex-shrink-0" />
+              <Phone class="h-4 w-4 text-primary flex-shrink-0" />
               {{ siteSettings.phone }}
             </li>
             <li class="flex items-center gap-2">
-              <MapPin class="h-4 w-4 text-dodo-orange flex-shrink-0" />
+              <MapPin class="h-4 w-4 text-primary flex-shrink-0" />
               {{ siteSettings.address }}
             </li>
           </ul>

@@ -91,7 +91,7 @@ function selectCategory(cat: string): void {
 
 <template>
   <div
-    class="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(255,92,0,0.18),_transparent_34%),_linear-gradient(180deg,_#fff7f2_0%,_#f7f7f8_100%)]"
+    class="min-h-screen bg-background bg-[radial-gradient(circle_at_top,_hsl(var(--primary)/0.14),_transparent_34%)]"
   >
     <div class="mx-auto max-w-7xl px-4 pb-14 pt-4 md:px-6 lg:px-8">
       <section v-if="stories.length > 0" class="mt-5">
@@ -107,7 +107,7 @@ function selectCategory(cat: string): void {
           <div
             v-for="story in stories"
             :key="story.id"
-            class="min-w-[220px] overflow-hidden rounded-[24px] border border-border bg-white shadow-sm"
+            class="min-w-[220px] overflow-hidden rounded-[24px] border border-border bg-card shadow-sm"
           >
             <img :src="story.image" :alt="story.title" class="h-40 w-full object-cover" />
             <div class="p-3">
@@ -121,7 +121,7 @@ function selectCategory(cat: string): void {
       </section>
 
       <section class="mt-5 grid gap-3 sm:grid-cols-3">
-        <div class="rounded-[24px] border border-border bg-white/80 p-4 shadow-sm backdrop-blur">
+        <div class="rounded-[24px] border border-border bg-card/80 p-4 shadow-sm backdrop-blur">
           <div
             class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-orange-600"
           >
@@ -133,7 +133,7 @@ function selectCategory(cat: string): void {
           </div>
         </div>
 
-        <div class="rounded-[24px] border border-border bg-white/80 p-4 shadow-sm backdrop-blur">
+        <div class="rounded-[24px] border border-border bg-card/80 p-4 shadow-sm backdrop-blur">
           <div
             class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-600"
           >
@@ -145,7 +145,7 @@ function selectCategory(cat: string): void {
           </div>
         </div>
 
-        <div class="rounded-[24px] border border-border bg-white/80 p-4 shadow-sm backdrop-blur">
+        <div class="rounded-[24px] border border-border bg-card/80 p-4 shadow-sm backdrop-blur">
           <div
             class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600"
           >
@@ -211,7 +211,7 @@ function selectCategory(cat: string): void {
 
         <div
           v-else
-          class="rounded-[28px] border border-dashed border-border bg-white/80 py-16 text-center"
+          class="rounded-[28px] border border-dashed border-border bg-card/80 py-16 text-center"
         >
           <div class="mb-3 text-5xl">🍕</div>
           <p class="text-lg font-semibold">Ничего не найдено</p>

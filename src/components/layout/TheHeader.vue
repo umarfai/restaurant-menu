@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
+import BrandLogo from "@/components/layout/BrandLogo.vue";
 import { useAuth } from "@/composables/useAuth";
 import { useCartStore } from "@/stores/cart";
 import { useThemeStore } from "@/stores/theme";
@@ -48,8 +49,8 @@ async function handleLogout(): Promise<void> {
 </script>
 
 <template>
-  <!-- Верхняя полоска — доставка/телефон (как у Dodo) -->
-  <div class="bg-dodo-orange text-white text-xs py-1.5 hidden md:block">
+  <!-- Верхняя полоска — доставка/телефон -->
+  <div class="bg-primary text-white text-xs py-1.5 hidden md:block">
     <div class="container mx-auto px-4 flex items-center justify-between">
       <div class="flex items-center gap-4">
         <span class="flex items-center gap-1">
@@ -70,23 +71,15 @@ async function handleLogout(): Promise<void> {
   <header class="sticky top-0 z-40 w-full bg-card shadow-header">
     <div class="container mx-auto px-4 flex h-16 items-center gap-4">
       <!-- Логотип -->
-      <RouterLink to="/" class="flex-shrink-0 flex items-center gap-2">
-        <div class="w-9 h-9 rounded-full bg-dodo-orange flex items-center justify-center">
-          <span class="text-white font-bold text-lg leading-none">D</span>
-        </div>
-        <span class="font-bold text-lg tracking-tight hidden sm:block">
-          {{ siteSettings.siteName.split(" ")[0] }}
-          <span class="text-dodo-orange">{{
-            siteSettings.siteName.split(" ").slice(1).join(" ")
-          }}</span>
-        </span>
+      <RouterLink to="/" class="flex-shrink-0" aria-label="На главную">
+        <BrandLogo name-class="hidden sm:block" />
       </RouterLink>
 
-      <!-- Город / Адрес (как у Dodo) -->
+      <!-- Город / Адрес -->
       <button
         class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border hover:bg-secondary transition-colors text-sm font-medium text-muted-foreground"
       >
-        <MapPin class="h-4 w-4 text-dodo-orange" />
+        <MapPin class="h-4 w-4 text-primary" />
         {{ siteSettings.region }}
         <ChevronDown class="h-3.5 w-3.5" />
       </button>
@@ -143,7 +136,7 @@ async function handleLogout(): Promise<void> {
               class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-secondary transition-colors text-sm font-medium"
             >
               <div
-                class="w-7 h-7 rounded-full bg-dodo-orange text-white flex items-center justify-center text-xs font-bold"
+                class="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold"
               >
                 {{ user?.full_name?.[0]?.toUpperCase() || "U" }}
               </div>
@@ -177,21 +170,21 @@ async function handleLogout(): Promise<void> {
             class="p-2 rounded-full hover:bg-secondary transition-colors text-muted-foreground"
             title="Админ"
           >
-            <ShieldCheck class="h-5 w-5 text-dodo-orange" />
+            <ShieldCheck class="h-5 w-5 text-primary" />
           </button>
         </RouterLink>
 
-        <!-- Корзина — главная кнопка (Dodo-стиль) -->
+        <!-- Корзина — главная кнопка -->
         <RouterLink to="/cart">
           <button
-            class="relative flex items-center gap-2 bg-dodo-orange hover:bg-dodo-orange-hover text-white font-semibold text-sm px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95"
+            class="relative flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-semibold text-sm px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95"
             :class="{ 'animate-cart-bounce': cartBounce }"
           >
             <ShoppingCart class="h-5 w-5" />
             <span class="hidden sm:block">Корзина</span>
             <span
               v-if="cart.count > 0"
-              class="flex items-center justify-center bg-white text-dodo-orange text-xs font-bold rounded-full h-5 min-w-5 px-1 leading-none"
+              class="flex items-center justify-center bg-white text-primary text-xs font-bold rounded-full h-5 min-w-5 px-1 leading-none"
             >
               {{ cart.count }}
             </span>
@@ -231,7 +224,7 @@ async function handleLogout(): Promise<void> {
         :key="cat"
         :to="`/?category=${cat}`"
         class="flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-secondary transition-colors hover:bg-border"
-        active-class="!bg-dodo-orange text-white"
+        active-class="!bg-primary text-white"
         >{{ cat }}</RouterLink
       >
 
@@ -253,7 +246,7 @@ async function handleLogout(): Promise<void> {
             :key="cat"
             :to="`/?category=${cat}`"
             class="flex items-center rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary"
-            active-class="!bg-dodo-orange !text-white"
+            active-class="!bg-primary !text-white"
             @click="closeCategoryMenu"
           >
             {{ cat }}
@@ -292,7 +285,7 @@ async function handleLogout(): Promise<void> {
             @click="mobileMenuOpen = false"
           >
             <div
-              class="w-7 h-7 rounded-full bg-dodo-orange text-white flex items-center justify-center text-xs font-bold"
+              class="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold"
             >
               {{ user?.full_name?.[0]?.toUpperCase() || "U" }}
             </div>
@@ -319,7 +312,7 @@ async function handleLogout(): Promise<void> {
         <RouterLink
           v-if="isAdmin"
           to="/admin"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-secondary text-sm font-medium text-dodo-orange"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-secondary text-sm font-medium text-primary"
           @click="mobileMenuOpen = false"
         >
           <ShieldCheck class="h-4 w-4" />
