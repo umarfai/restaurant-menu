@@ -1,6 +1,6 @@
 -- ============================================================
 -- Актуальная схема живой БД (снимок, только документация)
--- Снято через Supabase MCP: 2026-12-13, обновлено 2026-12-16 (SEC-4, SEC-6, DES-2, UX-3)
+-- Снято через Supabase MCP: 2026-12-13, обновлено 2026-12-17 (SEC-4, SEC-6, DES-2, UX-3, ADM-3)
 --
 -- НЕ ЗАПУСКАТЬ. Файл описывает, что есть в базе сейчас.
 -- Изменения БД — только новыми файлами supabase/YYYY_MM_DD_название.sql,
@@ -21,7 +21,8 @@ create table public.profiles (
   phone      text        not null default ''
                constraint profiles_phone_format check (phone = '' or phone ~ '^\+7[0-9]{10}$'),
   address    text        not null default ''
-               constraint profiles_address_length check (length(address) <= 500)
+               constraint profiles_address_length check (length(address) <= 500),
+  is_blocked boolean     not null default false   -- блокировка (ADM-3): нельзя создавать заказы
 );
 alter table public.profiles enable row level security;
 
@@ -232,7 +233,8 @@ begin
 end;
 $$;
 
--- Запрещает менять role всем, кроме админов (SEC-1); на insert — только role = 'user' (SEC-6).
+-- Запрещает менять role и is_blocked всем, кроме админов (SEC-1, ADM-3);
+-- на insert — только role = 'user' и is_blocked = false (SEC-6).
 -- EXECUTE: только postgres, service_role (SEC-7).
 create or replace function public.prevent_role_change()
 returns trigger
@@ -242,13 +244,84 @@ set search_path to 'public'
 as $$
 begin
   if auth.uid() is not null and not public.is_admin() then
-    if tg_op = 'INSERT' and new.role is distinct from 'user' then
-      raise exception 'Нельзя менять роль пользователя';
-    elsif tg_op = 'UPDATE' and new.role is distinct from old.role then
-      raise exception 'Нельзя менять роль пользователя';
+    if tg_op = 'INSERT' and (new.role is distinct from 'user' or new.is_blocked) then
+      raise exception 'Нельзя менять роль или блокировку пользователя';
+    elsif tg_op = 'UPDATE' and (new.role is distinct from old.role
+                                or new.is_blocked is distinct from old.is_blocked) then
+      raise exception 'Нельзя менять роль или блокировку пользователя';
     end if;
   end if;
   return new;
+end;
+$$;
+
+-- Заблокированный не может создать заказ (ADM-3). Триггер на orders.
+-- EXECUTE: только postgres, service_role.
+create or replace function public.prevent_blocked_order()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+begin
+  if exists (select 1 from public.profiles where id = new.user_id and is_blocked) then
+    raise exception 'Аккаунт заблокирован, оформить заказ нельзя';
+  end if;
+  return new;
+end;
+$$;
+
+-- Список пользователей для админки, email из auth.users (ADM-3). Не админ — ошибка.
+-- EXECUTE: authenticated (PUBLIC и anon отозваны).
+create or replace function public.admin_list_users()
+returns table (
+  id uuid, email text, full_name text, phone text, role text,
+  is_blocked boolean, created_at timestamptz, orders_count bigint
+)
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Недостаточно прав';
+  end if;
+  return query
+    select p.id, u.email::text, p.full_name, p.phone, p.role, p.is_blocked, p.created_at,
+           (select count(*) from public.orders o where o.user_id = p.id)
+      from public.profiles p
+      left join auth.users u on u.id = p.id
+     order by p.created_at desc;
+end;
+$$;
+
+-- Смена роли и/или блокировки (ADM-3). null = не менять. Только админ, себя — нельзя.
+-- EXECUTE: authenticated (PUBLIC и anon отозваны).
+create or replace function public.admin_update_user(
+  p_user_id uuid, p_role text default null, p_is_blocked boolean default null
+)
+returns void
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Недостаточно прав';
+  end if;
+  if p_user_id = auth.uid() then
+    raise exception 'Нельзя менять свою роль или блокировать себя';
+  end if;
+  if p_role is not null and p_role not in ('user', 'admin') then
+    raise exception 'Неверная роль';
+  end if;
+  update public.profiles
+     set role = coalesce(p_role, role), is_blocked = coalesce(p_is_blocked, is_blocked)
+   where id = p_user_id;
+  if not found then
+    raise exception 'Пользователь не найден';
+  end if;
 end;
 $$;
 
@@ -569,6 +642,10 @@ create trigger on_auth_user_created
 create trigger protect_profile_role
   before insert or update on public.profiles
   for each row execute function public.prevent_role_change();
+
+create trigger block_orders_of_blocked_users
+  before insert on public.orders
+  for each row execute function public.prevent_blocked_order();
 
 create event trigger ensure_rls
   on ddl_command_end

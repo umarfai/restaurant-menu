@@ -134,7 +134,15 @@ const onSubmit = handleSubmit(async (values) => {
       </RouterLink>
     </StateMessage>
 
-    <form v-else class="grid gap-3 md:gap-6 lg:grid-cols-[1fr_0.8fr]" @submit="onSubmit">
+    <p
+      v-if="items.length && user?.is_blocked"
+      role="alert"
+      class="rounded-panel border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+    >
+      Ваш аккаунт заблокирован, оформить заказ нельзя. Свяжитесь с поддержкой.
+    </p>
+
+    <form v-if="items.length" class="grid gap-3 md:gap-6 lg:grid-cols-[1fr_0.8fr]" @submit="onSubmit">
       <section
         class="space-y-3 rounded-panel border border-border bg-card p-3 shadow-sm md:space-y-4 md:p-5"
       >

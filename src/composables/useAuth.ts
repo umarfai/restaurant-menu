@@ -24,6 +24,7 @@ export function useAuth() {
         email: authUser?.email ?? "",
         full_name: data.full_name,
         role: data.role,
+        is_blocked: data.is_blocked ?? false,
         phone: data.phone ?? "",
         address: data.address ?? "",
         avatar_url: data.avatar_url,
