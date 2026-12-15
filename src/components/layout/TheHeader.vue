@@ -15,7 +15,6 @@ import {
   Phone,
   MapPin,
   ChevronDown,
-  MoreHorizontal,
 } from "lucide-vue-next";
 import { ref } from "vue";
 
@@ -24,22 +23,11 @@ const cart = useCartStore();
 const theme = useThemeStore();
 const mobileMenuOpen = ref(false);
 const cartBounce = ref(false);
-const showCategoryMenu = ref(false);
 const { siteSettings } = useWebsiteSettings();
 const categoryItems = ["Пиццы", "Комбо", "Закуски", "Напитки", "Десерты"];
-const compactCategories = categoryItems.slice(0, 3);
-const overflowCategories = categoryItems.slice(3);
 
 function toggleMenu(): void {
   mobileMenuOpen.value = !mobileMenuOpen.value;
-}
-
-function toggleCategoryMenu(): void {
-  showCategoryMenu.value = !showCategoryMenu.value;
-}
-
-function closeCategoryMenu(): void {
-  showCategoryMenu.value = false;
 }
 
 async function handleLogout(): Promise<void> {
@@ -49,21 +37,13 @@ async function handleLogout(): Promise<void> {
 </script>
 
 <template>
-  <!-- Верхняя полоска — доставка/телефон -->
+  <!-- Верхняя полоска — телефон -->
   <div class="bg-primary text-primary-foreground text-xs py-1.5 hidden md:block">
-    <div class="container mx-auto px-4 flex items-center justify-between">
-      <div class="flex items-center gap-4">
-        <span class="flex items-center gap-1">
-          <Phone class="h-3 w-3" />
-          {{ siteSettings.phone }}
-        </span>
-        <span class="opacity-60">|</span>
-        <span>{{ siteSettings.deliveryLine }}</span>
-      </div>
-      <span class="flex items-center gap-1">
-        <MapPin class="h-3 w-3" />
-        {{ siteSettings.region }}
-      </span>
+    <div class="container mx-auto px-4 flex items-center">
+      <a :href="`tel:${siteSettings.phone}`" class="flex items-center gap-1 hover:underline">
+        <Phone class="h-3 w-3" />
+        {{ siteSettings.phone }}
+      </a>
     </div>
   </div>
 
@@ -83,40 +63,6 @@ async function handleLogout(): Promise<void> {
         {{ siteSettings.region }}
         <ChevronDown class="h-3.5 w-3.5" />
       </button>
-
-      <!-- Категории (горизонтальный скролл) -->
-      <nav class="hidden md:flex items-center gap-1 flex-1 overflow-x-auto scrollbar-none">
-        <RouterLink
-          to="/?category=Пиццы"
-          class="flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors hover:bg-secondary"
-          active-class="bg-secondary !text-foreground font-semibold"
-          >Пиццы</RouterLink
-        >
-        <RouterLink
-          to="/?category=Комбо"
-          class="flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors hover:bg-secondary"
-          active-class="bg-secondary !text-foreground font-semibold"
-          >Комбо</RouterLink
-        >
-        <RouterLink
-          to="/?category=Закуски"
-          class="flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors hover:bg-secondary"
-          active-class="bg-secondary !text-foreground font-semibold"
-          >Закуски</RouterLink
-        >
-        <RouterLink
-          to="/?category=Напитки"
-          class="flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors hover:bg-secondary"
-          active-class="bg-secondary !text-foreground font-semibold"
-          >Напитки</RouterLink
-        >
-        <RouterLink
-          to="/?category=Десерты"
-          class="flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors hover:bg-secondary"
-          active-class="bg-secondary !text-foreground font-semibold"
-          >Десерты</RouterLink
-        >
-      </nav>
 
       <!-- Правая часть -->
       <div class="flex items-center gap-2 ml-auto">
@@ -212,46 +158,6 @@ async function handleLogout(): Promise<void> {
             />
           </div>
         </button>
-      </div>
-    </div>
-
-    <!-- Компактная навигация по категориям для телефонов и планшетов -->
-    <div
-      class="flex lg:hidden items-center gap-1 px-4 pb-2 overflow-x-auto scrollbar-none relative"
-    >
-      <RouterLink
-        v-for="cat in compactCategories"
-        :key="cat"
-        :to="`/?category=${cat}`"
-        class="flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-secondary transition-colors hover:bg-border"
-        active-class="!bg-primary text-primary-foreground"
-        >{{ cat }}</RouterLink
-      >
-
-      <div v-if="overflowCategories.length" class="relative flex-shrink-0">
-        <button
-          class="flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-medium transition-colors hover:bg-border"
-          @click="toggleCategoryMenu"
-        >
-          <MoreHorizontal class="h-3.5 w-3.5" />
-          Ещё
-        </button>
-
-        <div
-          v-if="showCategoryMenu"
-          class="absolute left-0 top-full z-50 mt-2 w-40 rounded-xl border border-border bg-card p-2 shadow-lg"
-        >
-          <RouterLink
-            v-for="cat in overflowCategories"
-            :key="cat"
-            :to="`/?category=${cat}`"
-            class="flex items-center rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary"
-            active-class="!bg-primary !text-primary-foreground"
-            @click="closeCategoryMenu"
-          >
-            {{ cat }}
-          </RouterLink>
-        </div>
       </div>
     </div>
 

@@ -6,7 +6,7 @@ import { useProducts } from "@/composables/useProducts";
 import ProductCard from "@/components/product/ProductCard.vue";
 import ProductCardSkeleton from "@/components/product/ProductCardSkeleton.vue";
 import { supabase } from "@/lib/supabaseClient";
-import { Search, MapPin, Flame, Rocket } from "lucide-vue-next";
+import { Search } from "lucide-vue-next";
 import type { ProductFilters as Filters } from "@/types";
 
 const route = useRoute();
@@ -103,57 +103,23 @@ function selectCategory(cat: string): void {
         </div>
 
         <div v-if="storiesLoading" class="text-sm text-muted-foreground">Загрузка stories...</div>
-        <div v-else class="flex gap-3 overflow-x-auto pb-3">
+        <div v-else class="flex gap-4 overflow-x-auto pb-3 md:gap-6">
           <div
             v-for="story in stories"
             :key="story.id"
-            class="min-w-[220px] overflow-hidden rounded-[24px] border border-border bg-card shadow-sm"
+            class="flex w-20 flex-shrink-0 flex-col items-center gap-2 text-center md:w-24"
+            :title="story.subtitle"
           >
-            <img :src="story.image" :alt="story.title" class="h-40 w-full object-cover" />
-            <div class="p-3">
-              <div class="text-sm font-bold">{{ story.title }}</div>
-              <div class="mt-1 text-xs text-muted-foreground">
-                {{ story.subtitle }}
-              </div>
+            <div
+              class="rounded-full bg-gradient-to-tr from-primary-strong via-primary to-primary p-[3px] transition-transform duration-200 hover:scale-105"
+            >
+              <img
+                :src="story.image"
+                :alt="story.title"
+                class="h-[74px] w-[74px] rounded-full border-[3px] border-background object-cover md:h-[90px] md:w-[90px]"
+              />
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="mt-5 grid gap-3 sm:grid-cols-3">
-        <div class="rounded-[24px] border border-border bg-card/80 p-4 shadow-sm backdrop-blur">
-          <div
-            class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-accent-foreground"
-          >
-            <Rocket class="h-4 w-4" />
-          </div>
-          <div class="text-sm font-semibold">Супербыстрая экспресс-доставка</div>
-          <div class="mt-1 text-xs text-muted-foreground">
-            От момента заказа до ваших дверей — без лишних пауз.
-          </div>
-        </div>
-
-        <div class="rounded-[24px] border border-border bg-card/80 p-4 shadow-sm backdrop-blur">
-          <div
-            class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-accent-foreground"
-          >
-            <Flame class="h-4 w-4" />
-          </div>
-          <div class="text-sm font-semibold">Горячая подача по максимуму</div>
-          <div class="mt-1 text-xs text-muted-foreground">
-            Секретный chef-стиль для каждого заказа.
-          </div>
-        </div>
-
-        <div class="rounded-[24px] border border-border bg-card/80 p-4 shadow-sm backdrop-blur">
-          <div
-            class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600"
-          >
-            <MapPin class="h-4 w-4" />
-          </div>
-          <div class="text-sm font-semibold">Карта точной доставки</div>
-          <div class="mt-1 text-xs text-muted-foreground">
-            Все адреса приведены в одну наглядную линию.
+            <div class="text-xs font-semibold leading-tight">{{ story.title }}</div>
           </div>
         </div>
       </section>

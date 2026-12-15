@@ -92,10 +92,11 @@ function getBadge(): { label: string; class: string } | null {
         <button
           class="flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-[11px] font-bold text-primary-foreground shadow-md transition-all duration-200 hover:bg-primary/90 active:scale-95"
           :class="{ 'scale-95 opacity-75': adding }"
+          aria-label="В корзину"
           @click.prevent="handleAddToCart"
         >
           <ShoppingCart class="h-3.5 w-3.5" />
-          В корзину
+          <span class="hidden sm:inline">В корзину</span>
         </button>
       </div>
     </div>
