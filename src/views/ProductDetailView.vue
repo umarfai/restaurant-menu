@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
@@ -82,7 +83,7 @@ function handleAddToCart(): void {
         <!-- Изображение -->
         <div class="relative">
           <img
-            :src="product.image_url || '/placeholder-pizza.png'"
+            :src="product.image_url || PLACEHOLDER_IMAGE"
             :alt="product.name"
             class="w-full aspect-square object-cover rounded-2xl shadow-card"
           />

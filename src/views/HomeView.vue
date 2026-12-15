@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
 import { ref, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
@@ -114,7 +115,7 @@ function selectCategory(cat: string): void {
               class="rounded-full bg-gradient-to-tr from-primary-strong via-primary to-primary p-[3px] transition-transform duration-200 hover:scale-105"
             >
               <img
-                :src="story.image"
+                :src="story.image || PLACEHOLDER_IMAGE"
                 :alt="story.title"
                 class="h-[74px] w-[74px] rounded-full border-[3px] border-background object-cover md:h-[90px] md:w-[90px]"
               />

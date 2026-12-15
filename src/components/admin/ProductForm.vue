@@ -5,6 +5,7 @@ import Card from "@/components/ui/Card.vue";
 import Input from "@/components/ui/Input.vue";
 import Select from "@/components/ui/Select.vue";
 import Textarea from "@/components/ui/Textarea.vue";
+import ImageUpload from "@/components/admin/ImageUpload.vue";
 import { useAdminProducts, type ProductPayload } from "@/composables/useAdminProducts";
 import type { Product } from "@/types";
 
@@ -63,8 +64,8 @@ async function submit(): Promise<void> {
         <Input id="product-brand" v-model="form.brand" placeholder="Бренд" />
       </div>
       <div class="space-y-2">
-        <label class="text-sm font-medium" for="product-image">URL изображения</label>
-        <Input id="product-image" v-model="form.image_url" placeholder="https://..." />
+        <label class="text-sm font-medium" for="product-image">Фото</label>
+        <ImageUpload id="product-image" v-model="form.image_url" folder="products" />
       </div>
       <div class="space-y-2">
         <label class="text-sm font-medium" for="product-stock">На складе</label>

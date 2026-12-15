@@ -12,9 +12,6 @@ export type Story = {
 
 export type StoryInput = Omit<Story, "id">;
 
-const DEFAULT_STORY_IMAGE =
-  "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80";
-
 /** Stories на главной (таблица home_stories) */
 export function useAdminStories() {
   const queryClient = useQueryClient();
@@ -49,7 +46,7 @@ export function useAdminStories() {
     const { error } = await supabase.from("home_stories").insert({
       title: input.title.trim(),
       subtitle: input.subtitle.trim(),
-      image: input.image.trim() || DEFAULT_STORY_IMAGE,
+      image: input.image.trim(),
       category: input.category,
       is_active: true,
       sort_order: 0,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
 import { RouterLink } from "vue-router";
 import type { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";
@@ -42,7 +43,7 @@ function getBadge(): { label: string; class: string } | null {
     <RouterLink :to="{ name: 'product', params: { id: product.id } }" class="block relative">
       <div class="relative aspect-[4/3] overflow-hidden bg-secondary">
         <img
-          :src="product.image_url || '/placeholder-pizza.png'"
+          :src="product.image_url || PLACEHOLDER_IMAGE"
           :alt="product.name"
           class="h-full w-full object-cover transition duration-500 group-hover:scale-110"
           loading="lazy"

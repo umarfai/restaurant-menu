@@ -4,6 +4,8 @@ import Button from "@/components/ui/Button.vue";
 import Card from "@/components/ui/Card.vue";
 import Input from "@/components/ui/Input.vue";
 import Textarea from "@/components/ui/Textarea.vue";
+import ImageUpload from "@/components/admin/ImageUpload.vue";
+import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
 import { useAdminSettings, type PromoSettings } from "@/composables/useAdminSettings";
 import { useAdminStories, type StoryInput } from "@/composables/useAdminStories";
 import { Image as ImageIcon, Plus, Save, Trash2 } from "lucide-vue-next";
@@ -49,7 +51,7 @@ watch(
           </div>
           <div class="space-y-2">
             <label class="text-sm font-medium" for="story-image">Изображение</label>
-            <Input id="story-image" v-model="story.image" placeholder="https://..." />
+            <ImageUpload id="story-image" v-model="story.image" folder="stories" />
           </div>
           <div class="space-y-2">
             <label class="text-sm font-medium" for="story-category">Категория</label>
@@ -64,7 +66,7 @@ watch(
         <div class="space-y-2">
           <Card v-for="s in stories" :key="s.id" class="overflow-hidden p-0">
             <div class="grid gap-0 md:grid-cols-[180px_1fr]">
-              <img :src="s.image" :alt="s.title" class="h-full w-full object-cover" />
+              <img :src="s.image || PLACEHOLDER_IMAGE" :alt="s.title" class="h-full w-full object-cover" />
               <div class="p-4">
                 <div class="mb-2 flex items-center justify-between gap-2">
                   <span
@@ -101,7 +103,7 @@ watch(
         </div>
         <div class="space-y-2">
           <label class="text-sm font-medium" for="promo-image">Изображение</label>
-          <Input id="promo-image" v-model="promo.image" placeholder="https://..." />
+          <ImageUpload id="promo-image" v-model="promo.image" folder="promo" />
         </div>
         <Button @click="saveSetting('promo', { ...promo }, 'Промо-баннер сохранён')">
           <Save class="mr-2 h-4 w-4" />

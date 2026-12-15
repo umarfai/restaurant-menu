@@ -1,13 +1,13 @@
 -- ============================================================
 -- Актуальная схема живой БД (снимок, только документация)
--- Снято через Supabase MCP: 2026-12-13, обновлено 2026-12-14 (SEC-4, SEC-6)
+-- Снято через Supabase MCP: 2026-12-13, обновлено 2026-12-15 (SEC-4, SEC-6, DES-2)
 --
 -- НЕ ЗАПУСКАТЬ. Файл описывает, что есть в базе сейчас.
 -- Изменения БД — только новыми файлами supabase/YYYY_MM_DD_название.sql,
 -- после миграции обновить этот файл.
 --
 -- Политики без "to ..." действуют для всех ролей (public).
--- Storage-бакетов нет. Представлений нет.
+-- Storage: bucket products (DES-2). Представлений нет.
 -- ============================================================
 
 
@@ -377,6 +377,30 @@ begin
   end loop;
 end;
 $$;
+
+
+-- ============================================================
+-- Storage
+-- ============================================================
+
+-- Фото товаров, stories и промо (папки products/, stories/, promo/).
+-- Публичное чтение по ссылке, запись — только админ.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('products', 'products', true, 2097152, array['image/webp', 'image/jpeg', 'image/png']);
+
+create policy "Product images: admin select" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'products' and public.is_admin());
+create policy "Product images: admin insert" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'products' and public.is_admin());
+create policy "Product images: admin update" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'products' and public.is_admin())
+  with check (bucket_id = 'products' and public.is_admin());
+create policy "Product images: admin delete" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'products' and public.is_admin());
 
 
 -- ============================================================

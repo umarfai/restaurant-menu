@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
 import { useCart } from "@/composables/useCart";
 import { formatPrice } from "@/lib/utils";
 import Button from "@/components/ui/Button.vue";
@@ -26,7 +27,7 @@ const { items, total, removeItem, updateQuantity } = useCart();
         class="flex gap-4 p-4 rounded-lg border bg-card"
       >
         <img
-          :src="item.image_url"
+          :src="item.image_url || PLACEHOLDER_IMAGE"
           :alt="item.name"
           class="h-20 w-20 rounded-md object-cover shrink-0"
         />

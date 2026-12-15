@@ -1,13 +1,16 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import type { CartItem } from "@/types";
+import { isOwnImage } from "@/lib/imageUpload";
 
 const CART_STORAGE_KEY = "shop-cart";
 
 function loadFromStorage(): CartItem[] {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const items: CartItem[] = raw ? JSON.parse(raw) : [];
+    // Старые корзины хранят ссылки на чужие домены — показываем заглушку
+    return items.map((i) => (isOwnImage(i.image_url ?? "") ? i : { ...i, image_url: "" }));
   } catch {
     return [];
   }
