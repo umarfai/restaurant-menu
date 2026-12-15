@@ -22,6 +22,8 @@ export function productCards(page: Page) {
 /** Вход через форму /auth/login */
 export async function login(page: Page, redirect = "/", creds = testUser): Promise<void> {
   await page.goto(`/auth/login?redirect=${encodeURIComponent(redirect)}`);
+  // На холодном старте dev-сервера форма может быть ещё не готова — ждём догрузки
+  await page.waitForLoadState("networkidle");
   await page.getByPlaceholder("you@example.com").fill(creds.email);
   await page.getByPlaceholder("••••••").fill(creds.password);
   await page.getByRole("button", { name: "Войти" }).click();
