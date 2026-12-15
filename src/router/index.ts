@@ -107,7 +107,9 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior() {
+  scrollBehavior(to) {
+    // Якорь (#search) — прокрутку делает сама страница после отрисовки
+    if (to.hash) return false;
     return { top: 0 };
   },
 });

@@ -2,10 +2,13 @@
 import TheHeader from "@/components/layout/TheHeader.vue";
 import TheFooter from "@/components/layout/TheFooter.vue";
 import Toaster from "@/components/ui/Toaster.vue";
+import MobileTabBar from "@/components/layout/MobileTabBar.vue";
+import FloatingCartButton from "@/components/layout/FloatingCartButton.vue";
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col">
+  <!-- Снизу отступ под нижнюю панель на телефоне -->
+  <div class="flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
     <TheHeader />
     <main class="flex-1 container mx-auto px-4 py-6">
       <RouterView v-slot="{ Component }">
@@ -21,6 +24,8 @@ import Toaster from "@/components/ui/Toaster.vue";
       </RouterView>
     </main>
     <TheFooter />
+    <FloatingCartButton />
+    <MobileTabBar />
     <Toaster />
   </div>
 </template>

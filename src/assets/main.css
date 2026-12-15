@@ -137,3 +137,13 @@
     @apply bg-border rounded-full;
   }
 }
+
+@layer utilities {
+  /* Горизонтальная прокрутка без полосы (категории на телефоне) */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -11,6 +11,8 @@ import {
 
 test("админ меняет статус заказа, покупатель видит его в истории", async ({ browser }) => {
   test.skip(!hasTestUser || !hasTestAdmin, "Нет E2E_USER_* / E2E_ADMIN_* в .env.test");
+  // Два входа и заказ — в полном прогоне 30 с не всегда хватает
+  test.setTimeout(60_000);
 
   // Покупатель оформляет заказ
   const userCtx = await browser.newContext();

@@ -23,7 +23,7 @@ const { isAuthenticated } = useAuth();
         <span>{{ formatPrice(total) }}</span>
       </div>
 
-      <div class="flex gap-3">
+      <div class="flex flex-col-reverse gap-3 sm:flex-row">
         <RouterLink to="/">
           <Button variant="outline">
             <ShoppingBag class="h-4 w-4 mr-2" />

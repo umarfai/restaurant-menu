@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
 import { useProducts } from "@/composables/useProducts";
@@ -82,6 +82,19 @@ watch(
   },
 );
 
+// Вкладка «Поиск» в нижней панели ведёт на /#search — ставим фокус в поле
+const searchInput = ref<HTMLInputElement | null>(null);
+
+async function focusSearchIfNeeded(): Promise<void> {
+  if (route.hash !== "#search") return;
+  await nextTick();
+  searchInput.value?.focus({ preventScroll: true });
+  searchInput.value?.scrollIntoView({ block: "start" });
+}
+
+onMounted(focusSearchIfNeeded);
+watch(() => route.hash, focusSearchIfNeeded);
+
 function selectCategory(cat: string): void {
   activeCategory.value = cat;
   router.replace({
@@ -125,37 +138,41 @@ function selectCategory(cat: string): void {
         </div>
       </section>
 
-      <section
-        class="mt-6 rounded-panel border border-border bg-card/90 p-3 shadow-panel backdrop-blur"
+      <div class="relative mt-6">
+        <Search
+          class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <input
+          id="search"
+          ref="searchInput"
+          v-model="searchQuery"
+          type="search"
+          aria-label="Поиск по меню"
+          placeholder="Найти любимый товар..."
+          class="w-full scroll-mt-24 rounded-full border border-border bg-card py-3 pl-10 pr-4 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30"
+        />
+      </div>
+
+      <!-- Категории прилипают под шапкой при прокрутке -->
+      <nav
+        aria-label="Категории"
+        data-testid="category-bar"
+        class="sticky top-16 z-30 -mx-4 mt-3 bg-background/95 px-4 py-2 backdrop-blur md:-mx-6 md:px-6 lg:-mx-8 lg:px-8"
       >
-        <div class="flex flex-col gap-3 md:flex-row md:items-center">
-          <div class="relative flex-1">
-            <Search
-              class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <input
-              v-model="searchQuery"
-              type="search"
-              placeholder="Найти любимый товар..."
-              class="w-full rounded-full border border-border bg-background py-3 pl-10 pr-4 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30"
-            />
-          </div>
-
-          <div class="flex items-center gap-2 overflow-x-auto pb-0.5">
-            <button
-              v-for="cat in categoryTabs"
-              :key="cat"
-              class="cat-nav-item flex-shrink-0"
-              :class="{ active: activeCategory === cat }"
-              @click="selectCategory(cat)"
-            >
-              {{ cat }}
-            </button>
-          </div>
+        <div class="no-scrollbar flex items-center gap-2 overflow-x-auto">
+          <button
+            v-for="cat in categoryTabs"
+            :key="cat"
+            class="cat-nav-item min-h-11 flex-shrink-0"
+            :class="{ active: activeCategory === cat }"
+            @click="selectCategory(cat)"
+          >
+            {{ cat }}
+          </button>
         </div>
-      </section>
+      </nav>
 
-      <section class="mt-6">
+      <section class="mt-4">
         <div v-if="isLoading" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <ProductCardSkeleton v-for="i in 8" :key="i" />
         </div>

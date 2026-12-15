@@ -120,8 +120,8 @@ async function handleLogout(): Promise<void> {
           </button>
         </RouterLink>
 
-        <!-- Корзина — главная кнопка -->
-        <RouterLink to="/cart">
+        <!-- Корзина — главная кнопка (на телефоне — в нижней панели) -->
+        <RouterLink to="/cart" class="hidden md:block">
           <button
             class="relative flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm px-4 py-2.5 rounded-full transition-all duration-200 active:scale-95"
             :class="{ 'animate-cart-bounce': cartBounce }"
@@ -130,7 +130,7 @@ async function handleLogout(): Promise<void> {
             <span class="hidden sm:block">Корзина</span>
             <span
               v-if="cart.count > 0"
-              class="flex items-center justify-center bg-white text-primary-strong text-xs font-bold rounded-full h-5 min-w-5 px-1 leading-none"
+              class="flex items-center justify-center bg-primary-foreground text-primary-strong text-xs font-bold rounded-full h-5 min-w-5 px-1 leading-none"
             >
               {{ cart.count }}
             </span>
