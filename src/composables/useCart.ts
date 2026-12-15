@@ -1,3 +1,4 @@
+import { storeToRefs } from "pinia";
 import { useCartStore } from "@/stores/cart";
 import { useAuth } from "@/composables/useAuth";
 import { supabase } from "@/lib/supabaseClient";
@@ -6,6 +7,8 @@ import type { CartItem } from "@/types";
 export function useCart() {
   const store = useCartStore();
   const { user, isAuthenticated } = useAuth();
+  // Реактивные ссылки: обычная деструктуризация store теряет реактивность
+  const { items, total, count } = storeToRefs(store);
 
   async function syncWithServer(): Promise<void> {
     if (!isAuthenticated.value || !user.value) return;
@@ -60,9 +63,9 @@ export function useCart() {
   }
 
   return {
-    items: store.items,
-    total: store.total,
-    count: store.count,
+    items,
+    total,
+    count,
     addItem,
     removeItem,
     updateQuantity,

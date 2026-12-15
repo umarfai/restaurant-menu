@@ -29,3 +29,8 @@ dist-ssr
 
 # Playwright MCP output
 .playwright-mcp/
+
+# Playwright e2e
+.env.test
+test-results/
+playwright-report/

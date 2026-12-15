@@ -44,13 +44,13 @@ const [postalCode, postalCodeProps] = defineField("postal_code");
 const [paymentMethod, paymentMethodProps] = defineField("payment_method");
 
 const onSubmit = handleSubmit(async (values) => {
-  if (!user.value || items.length === 0) return;
+  if (!user.value || items.value.length === 0) return;
   submitting.value = true;
 
   try {
     // Цены и сумму считает сервер (RPC create_order), отправляем только id и количество
     const { error } = await supabase.rpc("create_order", {
-      p_items: items.map((i) => ({
+      p_items: items.value.map((i) => ({
         product_id: i.product_id,
         quantity: i.quantity,
       })),
