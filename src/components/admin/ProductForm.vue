@@ -33,7 +33,8 @@ const form = reactive<ProductPayload>({
 
 async function submit(): Promise<void> {
   try {
-    await saveProduct({ id: props.product?.id, payload: { ...form } });
+    await saveProduct({ id: props.product?.id, payload: { ...form, price: Math.max(0, Math.round(Number(form.price) || 0)) },
+    });
     emit("close");
   } catch {
     // ошибку уже показал toast в useAdminProducts
@@ -50,8 +51,16 @@ async function submit(): Promise<void> {
         <Input id="product-name" v-model="form.name" placeholder="Название товара" />
       </div>
       <div class="space-y-2">
-        <label class="text-sm font-medium" for="product-price">Цена</label>
-        <Input id="product-price" v-model.number="form.price" type="number" placeholder="0" />
+        <label class="text-sm font-medium" for="product-price">Цена, ₸</label>
+        <Input
+          id="product-price"
+          v-model.number="form.price"
+          type="number"
+          min="0"
+          step="1"
+          inputmode="numeric"
+          placeholder="0"
+        />
       </div>
       <div class="space-y-2">
         <label class="text-sm font-medium" for="product-category">Категория</label>

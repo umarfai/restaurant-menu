@@ -30,7 +30,7 @@ test("нижняя панель и плавающая кнопка корзин�
 
   const floating = page.getByTestId("floating-cart");
   await expect(floating).toBeVisible();
-  await expect(floating).toContainText("₽");
+  await expect(floating).toContainText("₸");
 
   // Категории прилипают под шапкой
   await page.mouse.wheel(0, 800);

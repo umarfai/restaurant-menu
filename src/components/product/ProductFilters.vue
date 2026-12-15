@@ -62,8 +62,8 @@ function clearFilters(): void {
         <option value="Напитки">Напитки</option>
         <option value="Десерты">Десерты</option>
       </Select>
-      <Input v-model="minPrice" type="number" placeholder="Цена от" />
-      <Input v-model="maxPrice" type="number" placeholder="Цена до" />
+      <Input v-model="minPrice" type="number" placeholder="Цена от, ₸" />
+      <Input v-model="maxPrice" type="number" placeholder="Цена до, ₸" />
     </div>
 
     <Button

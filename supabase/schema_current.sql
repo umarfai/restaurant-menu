@@ -58,7 +58,7 @@ create table public.products (
   id          uuid        primary key default gen_random_uuid(),
   name        text        not null,
   description text        not null default '',
-  price       numeric     not null check (price >= 0),
+  price       integer     not null check (price >= 0),   -- тенге (ORD-3)
   category    text        not null default '',   -- имя категории (не FK)
   brand       text        not null default '',
   image_url   text        not null default '',
@@ -157,7 +157,7 @@ create table public.orders (
   id             uuid        primary key default gen_random_uuid(),
   user_id        uuid        not null references auth.users(id) on delete cascade,
   items          jsonb       not null default '[]'::jsonb,
-  total          numeric     not null check (total >= 0),
+  total          integer     not null check (total >= 0),   -- тенге (ORD-3)
   status         text        not null default 'pending'
                    check (status in ('pending', 'processing', 'shipped', 'delivered', 'cancelled')),
   address        text        not null default '',
