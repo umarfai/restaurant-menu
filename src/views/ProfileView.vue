@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
 import { useToast } from "@/composables/useToast";
@@ -10,22 +10,45 @@ import Card from "@/components/ui/Card.vue";
 import Skeleton from "@/components/ui/Skeleton.vue";
 import StateMessage from "@/components/ui/StateMessage.vue";
 import { getErrorMessage } from "@/lib/errors";
+import { formatPhone, normalizePhone } from "@/lib/phone";
 import OrderCard from "@/components/order/OrderCard.vue";
 import { User, Package, LogOut, ChevronRight } from "lucide-vue-next";
 
 const { user, logout, updateProfile } = useAuth();
 const { toast } = useToast();
 
-const editName = ref(user.value?.full_name ?? "");
+const editName = ref("");
+const editPhone = ref("");
+const editAddress = ref("");
+
+// Профиль может загрузиться позже страницы
+watch(
+  () => user.value?.id,
+  () => {
+    editName.value = user.value?.full_name ?? "";
+    editPhone.value = formatPhone(user.value?.phone ?? "");
+    editAddress.value = user.value?.address ?? "";
+  },
+  { immediate: true },
+);
 const saving = ref(false);
 
 const { data: orders, isLoading: ordersLoading, isError: ordersError, refetch } = useMyOrders();
 const recentOrders = computed(() => (orders.value ?? []).slice(0, 3));
 
 async function handleSave(): Promise<void> {
+  const phone = normalizePhone(editPhone.value);
+  if (editPhone.value && !phone) {
+    toast({ title: "Введите телефон полностью", variant: "destructive" });
+    return;
+  }
   saving.value = true;
   try {
-    await updateProfile({ full_name: editName.value });
+    await updateProfile({
+      full_name: editName.value.trim(),
+      phone,
+      address: editAddress.value.trim(),
+    });
     toast({ title: "Профиль обновлён" });
   } catch (err) {
     toast({
@@ -55,15 +78,38 @@ async function handleSave(): Promise<void> {
         </div>
       </div>
 
-      <div class="space-y-2">
-        <label class="text-sm font-medium">Имя</label>
-        <div class="flex gap-2">
-          <Input v-model="editName" placeholder="Ваше имя" />
-          <Button :disabled="saving" @click="handleSave">
+      <form class="grid gap-3 sm:grid-cols-2" @submit.prevent="handleSave">
+        <div class="space-y-1">
+          <label for="profile-name" class="text-sm font-medium">Имя</label>
+          <Input id="profile-name" v-model="editName" autocomplete="name" placeholder="Ваше имя" />
+        </div>
+        <div class="space-y-1">
+          <label for="profile-phone" class="text-sm font-medium">Телефон</label>
+          <Input
+            id="profile-phone"
+            :model-value="editPhone"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="+7 (700) 000-00-00"
+            @update:model-value="(v) => (editPhone = formatPhone(v))"
+          />
+        </div>
+        <div class="space-y-1 sm:col-span-2">
+          <label for="profile-address" class="text-sm font-medium">Адрес доставки</label>
+          <Input
+            id="profile-address"
+            v-model="editAddress"
+            autocomplete="street-address"
+            placeholder="ул. Примерная, д. 1, кв. 10"
+          />
+        </div>
+        <div class="sm:col-span-2">
+          <Button type="submit" :disabled="saving">
             {{ saving ? "Сохранение..." : "Сохранить" }}
           </Button>
         </div>
-      </div>
+      </form>
 
       <Button variant="outline" class="text-destructive" @click="logout">
         <LogOut class="h-4 w-4 mr-2" />

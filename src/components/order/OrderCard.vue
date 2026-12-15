@@ -4,8 +4,8 @@ import Card from "@/components/ui/Card.vue";
 import Badge from "@/components/ui/Badge.vue";
 import Button from "@/components/ui/Button.vue";
 import { formatPrice, cn } from "@/lib/utils";
-import { ORDER_STATUS_CLASS, ORDER_STATUS_LABELS, PAYMENT_LABELS } from "@/composables/useOrders";
-import { MapPin, CreditCard } from "lucide-vue-next";
+import { ORDER_STATUS_CLASS, ORDER_STATUS_LABELS } from "@/composables/useOrders";
+import OrderMeta from "@/components/order/OrderMeta.vue";
 import type { Order } from "@/types";
 
 const props = defineProps<{
@@ -51,15 +51,7 @@ const shortId = computed(() => props.order.id.slice(0, 8).toUpperCase());
       <span>{{ formatPrice(order.total) }}</span>
     </div>
 
-    <div class="space-y-1 text-xs text-muted-foreground">
-      <p class="flex items-center gap-1.5">
-        <MapPin class="h-3.5 w-3.5 shrink-0" /> {{ order.address }}
-      </p>
-      <p v-if="order.payment_method" class="flex items-center gap-1.5">
-        <CreditCard class="h-3.5 w-3.5 shrink-0" />
-        {{ PAYMENT_LABELS[order.payment_method] ?? order.payment_method }}
-      </p>
-    </div>
+    <OrderMeta :order="order" />
 
     <Button
       v-if="order.status === 'pending'"

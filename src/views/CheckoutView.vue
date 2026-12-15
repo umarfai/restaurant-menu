@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, ref, watch } from "vue";
 import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import { z } from "zod";
@@ -7,61 +8,97 @@ import { useCart } from "@/composables/useCart";
 import { useAuth } from "@/composables/useAuth";
 import { useToast } from "@/composables/useToast";
 import { supabase } from "@/lib/supabaseClient";
-import { formatPrice } from "@/lib/utils";
+import { getErrorMessage } from "@/lib/errors";
+import { formatPhone, normalizePhone } from "@/lib/phone";
+import { getDeliverySlots } from "@/lib/deliveryTime";
 import Button from "@/components/ui/Button.vue";
 import Input from "@/components/ui/Input.vue";
 import Select from "@/components/ui/Select.vue";
+import Textarea from "@/components/ui/Textarea.vue";
 import StateMessage from "@/components/ui/StateMessage.vue";
-import { getErrorMessage } from "@/lib/errors";
+import ChoiceGroup from "@/components/order/ChoiceGroup.vue";
+import CheckoutSummary from "@/components/order/CheckoutSummary.vue";
 import { ShoppingCart } from "lucide-vue-next";
-import { ref } from "vue";
 
 const router = useRouter();
 const { items, total, clearCart } = useCart();
-const { user } = useAuth();
+const { user, updateProfile } = useAuth();
 const { toast } = useToast();
 const submitting = ref(false);
+const slots = getDeliverySlots();
 
 const schema = toTypedSchema(
   z.object({
-    address: z.string().min(5, "Укажите адрес"),
-    city: z.string().min(2, "Укажите город"),
-    postal_code: z.string().min(5, "Укажите почтовый индекс"),
-    payment_method: z.enum(["card", "cash"]),
-  }),
+      phone: z.string().refine((v) => normalizePhone(v) !== "", "Введите номер полностью"),
+      address: z.string().trim().min(5, "Укажите улицу, дом и квартиру").max(500),
+      /** "asap" или ISO-время слота */
+      delivery: z.string().min(1),
+      comment: z.string().max(500, "Не больше 500 символов"),
+      payment_method: z.enum(["card", "cash"]),
+      save_to_profile: z.boolean(),
+    }),
 );
 
-const { handleSubmit, errors, defineField } = useForm({
+const { handleSubmit, errors, defineField, setFieldValue } = useForm({
   validationSchema: schema,
   initialValues: {
+    phone: "",
     address: "",
-    city: "",
-    postal_code: "",
+    delivery: "asap",
+    comment: "",
     payment_method: "card" as const,
+    save_to_profile: true,
   },
 });
 
+const [phone, phoneProps] = defineField("phone");
 const [address, addressProps] = defineField("address");
-const [city, cityProps] = defineField("city");
-const [postalCode, postalCodeProps] = defineField("postal_code");
-const [paymentMethod, paymentMethodProps] = defineField("payment_method");
+const [delivery, deliveryProps] = defineField("delivery");
+const [comment, commentProps] = defineField("comment");
+const [paymentMethod] = defineField("payment_method");
+const [saveToProfile] = defineField("save_to_profile");
+
+// Подставляем телефон и адрес из профиля (профиль может загрузиться позже формы)
+watch(
+  user,
+  (u) => {
+    if (!u) return;
+    if (!phone.value && u.phone) setFieldValue("phone", formatPhone(u.phone));
+    if (!address.value && u.address) setFieldValue("address", u.address);
+  },
+  { immediate: true },
+);
+
+/** Телефон или адрес отличаются от сохранённых в профиле */
+const differsFromProfile = computed(
+  () =>
+    !!user.value &&
+    (normalizePhone(phone.value ?? "") !== user.value.phone ||
+      (address.value ?? "").trim() !== user.value.address),
+);
 
 const onSubmit = handleSubmit(async (values) => {
   if (!user.value || items.value.length === 0) return;
   submitting.value = true;
+  const phoneE164 = normalizePhone(values.phone);
+  const addressText = values.address.trim();
 
   try {
     // Цены и сумму считает сервер (RPC create_order), отправляем только id и количество
     const { error } = await supabase.rpc("create_order", {
-      p_items: items.value.map((i) => ({
-        product_id: i.product_id,
-        quantity: i.quantity,
-      })),
-      p_address: `${values.address}, ${values.city}, ${values.postal_code}`,
+      p_items: items.value.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
+      p_address: addressText,
       p_payment_method: values.payment_method,
+      p_phone: phoneE164,
+      p_delivery_time: values.delivery === "asap" ? null : values.delivery,
+      p_comment: values.comment.trim(),
     });
-
     if (error) throw error;
+
+    if (values.save_to_profile && differsFromProfile.value) {
+      // Заказ уже создан — ошибка сохранения профиля не должна его ломать
+      await updateProfile({ phone: phoneE164, address: addressText }).catch(() => {});
+    }
 
     clearCart();
     toast({ title: "Заказ оформлен!", description: "Спасибо за покупку" });
@@ -79,27 +116,8 @@ const onSubmit = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl space-y-6 px-3 py-4 md:px-0">
-    <div
-      class="overflow-hidden rounded-panel border border-white/70 bg-hero text-white shadow-hero"
-    >
-      <div
-        class="flex flex-col gap-4 px-4 py-5 md:flex-row md:items-center md:justify-between md:px-6"
-      >
-        <div>
-          <div class="mb-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
-            Fast premium checkout
-          </div>
-          <h1 class="text-2xl font-black md:text-3xl">Оформление заказа</h1>
-        </div>
-
-        <div class="flex items-center gap-2 text-xs text-white/80">
-          <span class="rounded-full bg-primary/20 px-3 py-1">1. Корзина</span>
-          <span class="rounded-full bg-white/10 px-3 py-1">2. Адрес</span>
-          <span class="rounded-full bg-white/10 px-3 py-1">3. Оплата</span>
-        </div>
-      </div>
-    </div>
+  <div class="mx-auto max-w-5xl space-y-4 md:space-y-6 md:py-4">
+    <h1 class="text-lg font-black md:text-3xl">Оформление заказа</h1>
 
     <StateMessage
       v-if="items.length === 0"
@@ -112,108 +130,86 @@ const onSubmit = handleSubmit(async (values) => {
       </RouterLink>
     </StateMessage>
 
-    <form v-else class="grid gap-6 lg:grid-cols-[1fr_0.92fr]" @submit="onSubmit">
-      <div class="space-y-6">
-        <section class="rounded-panel border border-border bg-card p-4 shadow-sm md:p-5">
-          <div class="mb-4 flex items-center justify-between">
-            <h2 class="text-base font-bold">Ваш заказ</h2>
-            <span
-              class="rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold uppercase text-accent-foreground"
-            >
-              {{ items.length }} позиций
-            </span>
-          </div>
+    <form v-else class="grid gap-3 md:gap-6 lg:grid-cols-[1fr_0.8fr]" @submit="onSubmit">
+      <section
+        class="space-y-3 rounded-panel border border-border bg-card p-3 shadow-sm md:space-y-4 md:p-5"
+      >
+        <h2 class="hidden text-base font-bold md:block">Доставка</h2>
 
-          <div class="space-y-3">
-            <div
-              v-for="item in items"
-              :key="item.product_id"
-              class="flex items-center justify-between gap-3 rounded-2xl bg-muted/50 px-3 py-2"
-            >
-              <div>
-                <div class="text-sm font-semibold">{{ item.name }}</div>
-                <div class="text-xs text-muted-foreground">× {{ item.quantity }}</div>
-              </div>
-              <div class="text-sm font-bold">
-                {{ formatPrice(item.price * item.quantity) }}
-              </div>
-            </div>
-          </div>
+        <div class="space-y-1">
+          <label for="checkout-phone" class="text-sm font-medium">Телефон</label>
+          <Input
+            id="checkout-phone"
+            :model-value="phone"
+            v-bind="phoneProps"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="+7 (700) 000-00-00"
+            @update:model-value="(v) => (phone = formatPhone(v))"
+          />
+          <p v-if="errors.phone" class="text-xs text-destructive">{{ errors.phone }}</p>
+        </div>
 
-          <div class="mt-4 flex items-center justify-between border-t pt-3 text-base font-black">
-            <span>Итого</span>
-            <span>{{ formatPrice(total) }}</span>
-          </div>
-        </section>
+        <div class="space-y-1">
+          <label for="checkout-address" class="text-sm font-medium">Адрес</label>
+          <Input
+            id="checkout-address"
+            v-model="address"
+            v-bind="addressProps"
+            autocomplete="street-address"
+            placeholder="ул. Примерная, д. 1, кв. 10"
+          />
+          <p v-if="errors.address" class="text-xs text-destructive">{{ errors.address }}</p>
+        </div>
 
-        <section class="rounded-panel border border-border bg-card p-4 shadow-sm md:p-5">
-          <h2 class="mb-4 text-base font-bold">Адрес доставки</h2>
-
-          <div class="space-y-4">
-            <div class="space-y-2">
-              <label class="text-sm font-medium">Адрес</label>
-              <Input
-                v-model="address"
-                v-bind="addressProps"
-                placeholder="ул. Примерная, д. 1, кв. 10"
-              />
-              <p v-if="errors.address" class="text-xs text-destructive">
-                {{ errors.address }}
-              </p>
-            </div>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div class="space-y-2">
-                <label class="text-sm font-medium">Город</label>
-                <Input v-model="city" v-bind="cityProps" placeholder="Москва" />
-                <p v-if="errors.city" class="text-xs text-destructive">
-                  {{ errors.city }}
-                </p>
-              </div>
-              <div class="space-y-2">
-                <label class="text-sm font-medium">Индекс</label>
-                <Input v-model="postalCode" v-bind="postalCodeProps" placeholder="101000" />
-                <p v-if="errors.postal_code" class="text-xs text-destructive">
-                  {{ errors.postal_code }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <aside class="space-y-6">
-        <section class="rounded-panel border border-border bg-card p-4 shadow-sm md:p-5">
-          <h2 class="mb-3 text-base font-bold">Способ оплаты</h2>
-          <Select v-model="paymentMethod" v-bind="paymentMethodProps">
-            <option value="card">Банковская карта</option>
-            <option value="cash">Наличные при получении</option>
+        <div class="space-y-1">
+          <label for="checkout-delivery" class="sr-only text-sm font-medium md:not-sr-only">
+            Когда доставить
+          </label>
+          <Select id="checkout-delivery" v-model="delivery" v-bind="deliveryProps">
+            <option value="asap">Как можно скорее (25–40 мин)</option>
+            <optgroup label="Ко времени">
+              <option v-for="slot in slots" :key="slot.value" :value="slot.value">
+                {{ slot.label }}
+              </option>
+            </optgroup>
           </Select>
-        </section>
+        </div>
 
-        <section
-          class="rounded-panel border border-border bg-accent/40 p-4 shadow-sm md:p-5"
-        >
-          <div class="mb-3 text-sm font-semibold text-accent-foreground">Премиальный финиш</div>
-          <div class="space-y-2 text-sm text-muted-foreground">
-            <div class="flex items-center justify-between">
-              <span>Сервис</span>
-              <span class="font-semibold text-foreground">VIP</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>Срок</span>
-              <span class="font-semibold text-foreground">25–40 мин</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>Статус</span>
-              <span class="font-semibold text-foreground">Ожидает курьера</span>
-            </div>
-          </div>
+        <div class="space-y-1">
+          <span class="sr-only text-sm font-medium md:not-sr-only">Оплата</span>
+          <ChoiceGroup
+            v-model="paymentMethod"
+            label="Способ оплаты"
+            :options="[
+              { value: 'card', label: 'Картой' },
+              { value: 'cash', label: 'Наличными' },
+            ]"
+          />
+        </div>
 
-          <Button type="submit" class="mt-4 w-full" size="lg" :disabled="submitting">
-            {{ submitting ? "Оформляем..." : "Подтвердить заказ" }}
-          </Button>
-        </section>
+        <div class="space-y-1">
+          <label for="checkout-comment" class="sr-only">Комментарий к заказу</label>
+          <Textarea
+            id="checkout-comment"
+            v-model="comment"
+            v-bind="commentProps"
+            :rows="1"
+            class="min-h-9 md:min-h-[60px]"
+            placeholder="Комментарий: подъезд, этаж, домофон"
+          />
+          <p v-if="errors.comment" class="text-xs text-destructive">{{ errors.comment }}</p>
+        </div>
+
+        <label v-if="differsFromProfile" class="flex items-center gap-2 text-sm">
+          <input v-model="saveToProfile" type="checkbox" class="h-4 w-4 accent-primary" />
+          Сохранить телефон и адрес в профиле
+        </label>
+      </section>
+
+      <aside>
+        <CheckoutSummary :items="items" :total="total" :submitting="submitting" />
       </aside>
     </form>
   </div>

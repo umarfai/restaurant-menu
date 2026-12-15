@@ -24,6 +24,8 @@ export function useAuth() {
         email: authUser?.email ?? "",
         full_name: data.full_name,
         role: data.role,
+        phone: data.phone ?? "",
+        address: data.address ?? "",
         avatar_url: data.avatar_url,
         created_at: data.created_at,
       };
@@ -95,13 +97,13 @@ export function useAuth() {
     router.push({ name: "home" });
   }
 
-  async function updateProfile(data: { full_name?: string }): Promise<void> {
+  async function updateProfile(
+    data: Partial<Pick<User, "full_name" | "phone" | "address">>,
+  ): Promise<void> {
     if (!currentUser.value) return;
     const { error } = await supabase.from("profiles").update(data).eq("id", currentUser.value.id);
     if (error) throw error;
-    if (data.full_name && currentUser.value) {
-      currentUser.value.full_name = data.full_name;
-    }
+    if (currentUser.value) Object.assign(currentUser.value, data);
   }
 
   return {

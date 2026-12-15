@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { nextTick } from "vue";
 import { cn } from "@/lib/utils";
 
-defineProps<{
+const props = defineProps<{
   modelValue?: string | number;
   type?: string;
   placeholder?: string;
@@ -16,6 +17,13 @@ const emit = defineEmits<{
 function onInput(e: Event): void {
   const target = e.target as HTMLInputElement;
   emit("update:modelValue", target.value);
+  // Если родитель изменил значение (маска) и оно совпало с прежним, Vue не обновит поле —
+  // возвращаем в поле значение модели вручную
+  void nextTick(() => {
+    if (props.modelValue !== undefined && target.value !== String(props.modelValue)) {
+      target.value = String(props.modelValue);
+    }
+  });
 }
 </script>
 

@@ -17,7 +17,11 @@ create table public.profiles (
   full_name  text        not null default '',
   role       text        not null default 'user' check (role in ('user', 'admin')),
   avatar_url text,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  phone      text        not null default ''
+               constraint profiles_phone_format check (phone = '' or phone ~ '^\+7[0-9]{10}$'),
+  address    text        not null default ''
+               constraint profiles_address_length check (length(address) <= 500)
 );
 alter table public.profiles enable row level security;
 
@@ -158,7 +162,11 @@ create table public.orders (
                    check (status in ('pending', 'processing', 'shipped', 'delivered', 'cancelled')),
   address        text        not null default '',
   payment_method text        not null default 'card',
-  created_at     timestamptz not null default now()
+  created_at     timestamptz not null default now(),
+  phone          text        not null default '',
+  delivery_time  timestamptz,                       -- null = как можно скорее (ORD-2)
+  comment        text        not null default ''
+                   constraint orders_comment_length check (length(comment) <= 500)
 );
 alter table public.orders enable row level security;
 
@@ -255,12 +263,15 @@ begin
 end;
 $$;
 
--- Создание заказа: цены и сумма из products (SEC-3).
+-- Создание заказа: цены и сумма из products (SEC-3); телефон, время, комментарий (ORD-2).
 -- EXECUTE: authenticated (PUBLIC и anon отозваны).
 create or replace function public.create_order(
   p_items          jsonb,
   p_address        text,
-  p_payment_method text
+  p_payment_method text,
+  p_phone          text,
+  p_delivery_time  timestamptz default null,
+  p_comment        text default ''
 )
 returns uuid
 language plpgsql
@@ -292,6 +303,21 @@ begin
 
   if p_address is null or length(trim(p_address)) < 5 or length(p_address) > 500 then
     raise exception 'Укажите адрес доставки';
+  end if;
+
+  if p_phone is null or p_phone !~ '^\+7[0-9]{10}$' then
+    raise exception 'Укажите телефон в формате +7XXXXXXXXXX';
+  end if;
+
+  -- Ко времени: не раньше чем через 30 минут и не позже чем через 2 суток
+  if p_delivery_time is not null
+     and (p_delivery_time < now() + interval '30 minutes'
+          or p_delivery_time > now() + interval '2 days') then
+    raise exception 'Выберите другое время доставки';
+  end if;
+
+  if p_comment is not null and length(p_comment) > 500 then
+    raise exception 'Комментарий слишком длинный';
   end if;
 
   -- Проверка каждой позиции: целое количество от 1 до 99
@@ -334,8 +360,11 @@ begin
     raise exception 'Некоторые товары недоступны для заказа';
   end if;
 
-  insert into public.orders (user_id, items, total, status, address, payment_method)
-  values (v_user_id, v_items, v_total, 'pending', trim(p_address), p_payment_method)
+  insert into public.orders
+    (user_id, items, total, status, address, payment_method, phone, delivery_time, comment)
+  values
+    (v_user_id, v_items, v_total, 'pending', trim(p_address), p_payment_method,
+     p_phone, p_delivery_time, trim(coalesce(p_comment, '')))
   returning id into v_order_id;
 
   return v_order_id;

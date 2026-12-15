@@ -8,11 +8,11 @@ import {
   ORDER_STATUS_CLASS,
   ORDER_STATUS_FLOW,
   ORDER_STATUS_LABELS,
-  PAYMENT_LABELS,
 } from "@/composables/useOrders";
 import { orderNumber } from "@/composables/useAdminOrders";
 import { cn, formatPrice } from "@/lib/utils";
-import { ChevronDown, CreditCard, MapPin } from "lucide-vue-next";
+import { ChevronDown } from "lucide-vue-next";
+import OrderMeta from "@/components/order/OrderMeta.vue";
 import type { Order } from "@/types";
 
 const props = defineProps<{
@@ -99,15 +99,7 @@ function onSelect(value: string): void {
           <span class="shrink-0">{{ formatPrice(item.price * item.quantity) }}</span>
         </li>
       </ul>
-      <div class="space-y-1 text-xs text-muted-foreground">
-        <p class="flex items-center gap-1.5">
-          <MapPin class="h-3.5 w-3.5 shrink-0" /> {{ order.address }}
-        </p>
-        <p class="flex items-center gap-1.5">
-          <CreditCard class="h-3.5 w-3.5 shrink-0" />
-          {{ PAYMENT_LABELS[order.payment_method] ?? order.payment_method }}
-        </p>
-      </div>
+      <OrderMeta :order="order" />
     </div>
   </Card>
 </template>

@@ -38,22 +38,32 @@ export async function addFirstProductToCart(page: Page): Promise<string> {
   return name;
 }
 
+export const TEST_PHONE = "+7 (701) 123-45-67";
+
 /** Оформить заказ из текущей корзины, вернуть уникальный адрес заказа */
-export async function placeOrder(page: Page): Promise<string> {
+export async function placeOrder(
+  page: Page,
+  options: { scheduled?: boolean; comment?: string } = {},
+): Promise<string> {
   await page.goto("/checkout");
   // Ждём, пока догрузятся сессия и корзина, иначе форма перерисуется и сбросит поля
   await page.waitForLoadState("networkidle");
   const address = `e2e ул. Тестовая, д. ${Date.now()}`;
-  const fields: Array<[string, string]> = [
-    ["ул. Примерная, д. 1, кв. 10", address],
-    ["Москва", "Москва"],
-    ["101000", "101000"],
-  ];
-  for (const [placeholder, value] of fields) {
-    const input = page.getByPlaceholder(placeholder);
-    await input.fill(value);
-    await expect(input).toHaveValue(value);
+
+  const phone = page.getByLabel("Телефон", { exact: true });
+  await phone.fill("87011234567");
+  await expect(phone).toHaveValue(TEST_PHONE);
+  const addressInput = page.getByLabel("Адрес", { exact: true });
+  await addressInput.fill(address);
+  await expect(addressInput).toHaveValue(address);
+
+  if (options.scheduled) {
+    await page.getByLabel("Когда доставить").selectOption({ index: 1 });
   }
+  if (options.comment) {
+    await page.getByLabel("Комментарий к заказу").fill(options.comment);
+  }
+
   await page.getByRole("button", { name: "Подтвердить заказ" }).click();
   await expect(page).toHaveURL(/\/orders$/);
   return address;

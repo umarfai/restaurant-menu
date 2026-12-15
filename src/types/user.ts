@@ -3,6 +3,10 @@ export interface User {
   email: string;
   full_name: string;
   role: "user" | "admin";
+  /** +77011234567 или "" */
+  phone: string;
+  /** Сохранённый адрес доставки */
+  address: string;
   avatar_url?: string;
   created_at: string;
 }
