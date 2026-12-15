@@ -48,9 +48,41 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "admin",
-        name: "admin",
-        component: () => import("@/views/AdminView.vue"),
+        component: () => import("@/layouts/AdminLayout.vue"),
         meta: { requiresAuth: true, requiresAdmin: true },
+        children: [
+          { path: "", name: "admin", redirect: { name: "admin-catalog" } },
+          {
+            path: "catalog",
+            name: "admin-catalog",
+            component: () => import("@/views/admin/AdminCatalogView.vue"),
+          },
+          {
+            path: "orders",
+            name: "admin-orders",
+            component: () => import("@/views/admin/AdminOrdersView.vue"),
+          },
+          {
+            path: "users",
+            name: "admin-users",
+            component: () => import("@/views/admin/AdminUsersView.vue"),
+          },
+          {
+            path: "analytics",
+            name: "admin-analytics",
+            component: () => import("@/views/admin/AdminAnalyticsView.vue"),
+          },
+          {
+            path: "content",
+            name: "admin-content",
+            component: () => import("@/views/admin/AdminContentView.vue"),
+          },
+          {
+            path: "settings",
+            name: "admin-settings",
+            component: () => import("@/views/admin/AdminSettingsView.vue"),
+          },
+        ],
       },
     ],
   },

@@ -11,7 +11,7 @@ export type SiteSettings = {
   siteTagline: string;
 };
 
-const defaultSiteSettings: SiteSettings = {
+export const defaultSiteSettings: SiteSettings = {
   siteName: "Dodo Pizza",
   phone: "+7 (800) 700-90-10",
   region: "Астана",
