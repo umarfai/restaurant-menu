@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, type Connect, type Plugin } from "vite";
 import vue from "@vitejs/plugin-vue";
+import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath, URL } from "node:url";
 import { GET as robots } from "./api/robots";
 import { GET as sitemap } from "./api/sitemap";
@@ -34,11 +35,70 @@ function seoFiles(): Plugin {
   };
 }
 
+/**
+ * PWA (PERF-3): manifest, иконки (public/pwa/, scripts/make-pwa-icons.mjs)
+ * и service worker. SW хранит только оболочку приложения (JS, CSS, шрифты,
+ * иконки) и фото товаров. Страницы (index.html) всегда берутся из сети —
+ * в нём свежие ключи и заготовка запроса; без сети показывается offline.html.
+ * Данные Supabase не кэшируются: цены и статусы заказов должны быть свежими.
+ */
+function pwa() {
+  return VitePWA({
+    registerType: "autoUpdate",
+    // иконки уже попадают в кэш через globPatterns
+    includeManifestIcons: false,
+    manifest: {
+      id: "/",
+      name: "Печь & Сыр — пиццерия",
+      short_name: "Печь & Сыр",
+      description: "Пицца из печи, закуски, десерты и напитки с доставкой.",
+      lang: "ru",
+      start_url: "/",
+      scope: "/",
+      display: "standalone",
+      orientation: "portrait",
+      // фон тёмной темы (--background в src/assets/main.css)
+      theme_color: "#110f0e",
+      background_color: "#110f0e",
+      categories: ["food", "shopping"],
+      icons: [
+        { src: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" },
+        { src: "/pwa/icon-512.png", sizes: "512x512", type: "image/png" },
+        { src: "/pwa/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      ],
+    },
+    workbox: {
+      globPatterns: ["**/*.{js,css,woff2,svg,png}", "offline.html"],
+      // og-image нужен только ботам мессенджеров; шрифты — только латиница
+      // и кириллица (остальные наборы браузер скачает сам, если понадобятся)
+      globIgnores: ["og-image.png", "**/*-{latin-ext,cyrillic-ext,greek,vietnamese}-*.woff2"],
+      navigateFallback: null,
+      runtimeCaching: [
+        {
+          urlPattern: ({ request }) => request.mode === "navigate",
+          handler: "NetworkOnly",
+          options: { precacheFallback: { fallbackURL: "/offline.html" } },
+        },
+        {
+          // фото товаров и stories (адреса копий не меняются, см. PERF-1)
+          urlPattern: /\/storage\/v1\/object\/public\//,
+          handler: "CacheFirst",
+          options: {
+            cacheName: "images",
+            expiration: { maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            cacheableResponse: { statuses: [0, 200] },
+          },
+        },
+      ],
+    },
+  });
+}
+
 export default defineConfig(({ mode }) => {
   // Функциям api/ нужны ключи Supabase из .env (на Vercel — из настроек проекта)
   Object.assign(process.env, { ...loadEnv(mode, process.cwd(), "VITE_"), ...process.env });
   return {
-    plugins: [vue(), seoFiles()],
+    plugins: [vue(), seoFiles(), pwa()],
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),

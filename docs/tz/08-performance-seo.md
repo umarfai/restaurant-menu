@@ -69,7 +69,26 @@
 
 ## PERF-3. PWA
 
-**Статус:** ожидает. **Зависит от:** DES-1 (нужны иконки бренда).
+**Статус:** готово. **Зависит от:** DES-1 (нужны иконки бренда).
+
+**Сделано:**
+- `vite-plugin-pwa` (настройки — `pwa()` в `vite.config.ts`): manifest
+  (название, `standalone`, тёмный `theme_color` #110f0e), автообновление SW.
+- Иконки в `public/pwa/` (192, 512, maskable 512 на жёлтом фоне, apple-touch-icon
+  180) — из логотипа `public/favicon.svg` скриптом `node scripts/make-pwa-icons.mjs`.
+  В `index.html` — `apple-touch-icon`, `theme-color`, мета для iOS.
+- Service worker хранит оболочку приложения (JS, CSS, шрифты латиница+кириллица,
+  иконки) и фото товаров из Storage (CacheFirst, 30 дней, до 150 шт.).
+  Страницы всегда из сети (в `index.html` свежие ключи и заготовка запроса),
+  данные Supabase не кэшируются (цены, статусы заказов).
+- Без сети любая страница показывает `public/offline.html` (тема как в
+  приложении, кнопка «Повторить», сама перезагружается при появлении сети).
+- В `npm run dev` SW выключен — проверять в `npm run build && npm run preview`.
+
+**Проверено (`vite preview`, Chrome):** manifest без ошибок, ошибок
+установки нет (`Page.getInstallabilityErrors` пуст), SW активен, офлайн —
+офлайн-страница на 375 и 1280 px. Установку на реальный телефон проверить
+после деплоя (OPS-1): PWA работает только по HTTPS.
 
 **Сделать:** `vite-plugin-pwa`, manifest, иконки, офлайн-страница.
 
