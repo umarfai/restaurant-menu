@@ -51,12 +51,14 @@ export function GET(request: Request): Promise<Response> | Response {
 
   if (kind === "rest") {
     params.delete("kind");
-    // Гостю RLS отдаёт только активные товары; цены заказа считает сервер (SEC-3),
-    // так что минута устаревания для витрины безопасна
+    // Гостю RLS отдаёт только активные товары; цены заказа считает сервер (SEC-3).
+    // Правки админа видны гостям не позже чем через 30 с (OPS-4): CDN отдаёт
+    // копию 10 с, ещё 20 с — старую копию, пока в фоне берёт новую.
+    // Supabase получает не больше одного запроса в 10 с на адрес.
     return proxy(
       `${base}/rest/v1/products?${params}`,
       "no-cache",
-      "max-age=60, stale-while-revalidate=600",
+      "max-age=10, stale-while-revalidate=20",
     );
   }
 

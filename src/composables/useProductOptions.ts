@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
+import { CATALOG_STALE_TIME } from "@/composables/useProducts";
 import { cartKey, optionLabels, unitPrice } from "@/lib/productOptions";
 import type { CartItem, Product, ProductOption, SelectedOptions } from "@/types";
 
@@ -7,7 +8,7 @@ import type { CartItem, Product, ProductOption, SelectedOptions } from "@/types"
 export function useProductOptions() {
   return useQuery({
     queryKey: ["product-options"],
-    staleTime: 10 * 60 * 1000,
+    staleTime: CATALOG_STALE_TIME,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("product_options")

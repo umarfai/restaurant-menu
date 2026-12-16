@@ -5,8 +5,12 @@ import { computed, type Ref } from "vue";
 
 const PER_PAGE = 12;
 
-/** Каталог меняется редко: 5 минут не перезапрашиваем (админка сбрасывает кэш сама) */
-export const CATALOG_STALE_TIME = 1000 * 60 * 5;
+/**
+ * Сколько данные каталога считаются свежими в открытой вкладке. Потом
+ * перезапрос при переходе по страницам или возврате на вкладку — правки
+ * админа доходят до покупателей быстро (OPS-4). Админка сбрасывает свой кэш сама.
+ */
+export const CATALOG_STALE_TIME = 1000 * 30;
 
 export function useProducts(filters: Ref<ProductFilters>) {
   return useInfiniteQuery({
@@ -82,7 +86,7 @@ export function useCategories() {
       const unique = [...new Set((data as { category: string }[]).map((d) => d.category))];
       return unique.filter(Boolean);
     },
-    staleTime: 1000 * 60 * 10,
+    staleTime: CATALOG_STALE_TIME,
   });
 }
 
@@ -95,6 +99,6 @@ export function useBrands() {
       const unique = [...new Set((data as { brand: string }[]).map((d) => d.brand))];
       return unique.filter(Boolean);
     },
-    staleTime: 1000 * 60 * 10,
+    staleTime: CATALOG_STALE_TIME,
   });
 }
