@@ -4,6 +4,9 @@ import TheFooter from "@/components/layout/TheFooter.vue";
 import Toaster from "@/components/ui/Toaster.vue";
 import MobileTabBar from "@/components/layout/MobileTabBar.vue";
 import FloatingCartButton from "@/components/layout/FloatingCartButton.vue";
+import { useOrderStatusRealtime } from "@/composables/useOrders";
+
+useOrderStatusRealtime();
 </script>
 
 <template>

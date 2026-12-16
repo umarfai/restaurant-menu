@@ -1,7 +1,9 @@
-import { computed } from "vue";
+import { computed, onScopeDispose, watch } from "vue";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/composables/useAuth";
+import { useToast } from "@/composables/useToast";
 import type { Order } from "@/types";
 
 export const ORDER_STATUS_LABELS: Record<Order["status"], string> = {
@@ -29,6 +31,9 @@ export const PAYMENT_LABELS: Record<string, string> = {
   cash: "Наличными",
 };
 
+/** Заказы, которые покупатель отменяет сам: о них уведомление из Realtime не нужно */
+const selfCancelled = new Set<string>();
+
 export function useMyOrders() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -51,13 +56,73 @@ export function useMyOrders() {
 
   const cancel = useMutation({
     mutationFn: async (orderId: string) => {
+      selfCancelled.add(orderId);
       const { error } = await supabase.rpc("cancel_order", {
         p_order_id: orderId,
       });
-      if (error) throw error;
+      if (error) {
+        selfCancelled.delete(orderId);
+        throw error;
+      }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["my-orders"] }),
   });
 
   return { ...query, cancel };
+}
+
+/**
+ * Подписка Supabase Realtime на свои заказы (ORD-4).
+ * При смене статуса обновляет кэш истории и показывает уведомление.
+ * Вызывать один раз — в основном layout.
+ */
+export function useOrderStatusRealtime() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  let channel: RealtimeChannel | null = null;
+
+  function stop(): void {
+    if (channel) {
+      void supabase.removeChannel(channel);
+      channel = null;
+    }
+  }
+
+  function handleUpdate(userId: string, updated: Order): void {
+    const key = ["my-orders", userId];
+    const cached = queryClient.getQueryData<Order[]>(key);
+    const prevStatus = cached?.find((o) => o.id === updated.id)?.status;
+
+    queryClient.setQueryData<Order[]>(key, (list) =>
+      list?.map((o) => (o.id === updated.id ? { ...o, ...updated } : o)),
+    );
+    void queryClient.invalidateQueries({ queryKey: ["my-orders"] });
+
+    if (prevStatus === updated.status) return;
+    if (selfCancelled.delete(updated.id)) return;
+    toast({
+      title: `Заказ #${updated.id.slice(0, 8).toUpperCase()}`,
+      description: `Новый статус: ${ORDER_STATUS_LABELS[updated.status] ?? updated.status}`,
+    });
+  }
+
+  watch(
+    () => user.value?.id,
+    (userId) => {
+      stop();
+      if (!userId) return;
+      channel = supabase
+        .channel(`my-orders-${userId}`)
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "orders", filter: `user_id=eq.${userId}` },
+          (payload) => handleUpdate(userId, payload.new as Order),
+        )
+        .subscribe();
+    },
+    { immediate: true },
+  );
+
+  onScopeDispose(stop);
 }

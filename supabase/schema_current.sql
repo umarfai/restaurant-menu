@@ -741,3 +741,10 @@ create trigger block_orders_of_blocked_users
 create event trigger ensure_rls
   on ddl_command_end
   execute function public.rls_auto_enable();
+
+
+-- ============================================================
+-- Realtime (ORD-4)
+-- ============================================================
+
+alter publication supabase_realtime add table public.orders;
