@@ -89,7 +89,7 @@
 
 ## SEC-5. Аудит безопасности
 
-**Статус:** ожидает. **Зависит от:** SEC-3, SEC-4, ADM-3.
+**Статус:** готово (итоги — в разделе «Итоги SEC-5» ниже). **Зависит от:** SEC-3, SEC-4, ADM-3.
 
 **Сделать:** запустить `/security-review`, проверить: RLS всех таблиц, функции
 security definer (search_path, grant), валидацию форм (zod), XSS (`v-html`),
@@ -173,3 +173,47 @@ Leaked Password Protection доступна только на тарифе Pro �
 - пользователь включает Leaked Password Protection в Dashboard → Authentication.
 
 **Критерии приёмки:** `get_advisors (security)` не показывает эти предупреждения.
+
+---
+
+## Итоги SEC-5: аудит безопасности (2026-12-16)
+
+`/security-review` проверяет только незакоммиченные изменения ветки — их не было,
+поэтому аудит проведён вручную по всему коду и живой БД (Supabase MCP, `get_advisors`).
+
+**В порядке:**
+- RLS включён на всех 9 таблицах `public`, у каждой есть политики; админ-политики через `is_admin()`.
+- Все `security definer` функции с `set search_path = public`; триггерные функции без `EXECUTE`
+  для `anon`/`authenticated`; RPC админки (`admin_*`) сами проверяют `is_admin()`.
+- Роль и блокировку нельзя поменять себе ни через `insert`, ни через `update` (триггер `protect_profile_role`).
+- Цена и сумма заказа считаются в `create_order`, вход проверяется (количество, телефон, адрес, время, опции).
+- XSS: `v-html`, `innerHTML`, `eval` в `src/` не используются; `:href` только `tel:` из настроек (пишет админ).
+- Storage: bucket `products` — запись/удаление только админу, лимит 2 МБ, только `image/webp|jpeg|png`.
+- Формы входа, регистрации и оформления — zod; профиль — ручная проверка + CHECK в БД.
+- Секреты: `.env`, `.env.test` в `.gitignore`; в истории git только публичный anon-ключ.
+
+**Исправлено в SEC-5:**
+- `LoginView`: параметр `?redirect=` принимается только как внутренний путь (`/...`, не `//...`).
+
+**Вынесено в задачу SEC-8** (низкий риск):
+- нет ограничения длины `profiles.full_name`, `profiles.avatar_url`, `carts.items`.
+
+**Намеренно оставлено:** предупреждения advisors про `is_admin()`, `create_order`, `cancel_order`,
+`admin_*` (это RPC, которые вызывает клиент); Leaked Password Protection — только на Pro (см. SEC-7).
+
+---
+
+## SEC-8. Ограничения длины полей профиля и корзины
+
+**Статус:** ожидает. **Найдено в:** SEC-5.
+
+**Проблема:** пользователь может записать в `profiles.full_name`, `profiles.avatar_url`
+и `carts.items` строку/JSON любого размера (захламление БД).
+
+**Сделать** (миграция `supabase/YYYY_MM_DD_profile_limits.sql`):
+- CHECK: `length(full_name) <= 100`, `length(avatar_url) <= 500`,
+  `pg_column_size(items) <= 65536` у `carts` (перед этим проверить, что текущие данные проходят);
+- в `ProfileView` поле имени: `maxlength="100"`;
+- обновить `schema_current.sql`.
+
+**Критерии приёмки:** `update profiles set full_name = repeat('a', 101)` от пользователя отклоняется.

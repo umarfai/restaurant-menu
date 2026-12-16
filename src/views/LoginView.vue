@@ -35,7 +35,10 @@ const onSubmit = handleSubmit(async (values) => {
   try {
     await login(values.email, values.password);
     toast({ title: "Добро пожаловать!" });
-    const redirect = (router.currentRoute.value.query.redirect as string) || "/";
+    // Только внутренний путь: "/checkout", но не "//evil.com" или "https://..."
+    const raw = router.currentRoute.value.query.redirect;
+    const redirect =
+      typeof raw === "string" && raw.startsWith("/") && !/^\/[/\\]/.test(raw) ? raw : "/";
     router.push(redirect);
   } catch (err) {
     toast({
