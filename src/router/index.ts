@@ -1,20 +1,25 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
 import { supabase } from "@/lib/supabaseClient";
+// Входные страницы (главная, товар) и общий layout — в основном чанке:
+// первый экран без лишнего шага загрузки
+import DefaultLayout from "@/layouts/DefaultLayout.vue";
+import HomeView from "@/views/HomeView.vue";
+import ProductDetailView from "@/views/ProductDetailView.vue";
 
 const routes: RouteRecordRaw[] = [
   {
     path: "/",
-    component: () => import("@/layouts/DefaultLayout.vue"),
+    component: DefaultLayout,
     children: [
       {
         path: "",
         name: "home",
-        component: () => import("@/views/HomeView.vue"),
+        component: HomeView,
       },
       {
         path: "product/:id",
         name: "product",
-        component: () => import("@/views/ProductDetailView.vue"),
+        component: ProductDetailView,
         props: true,
       },
       {
@@ -115,6 +120,9 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to) => {
+  // Публичные страницы не ждут сессию: запросы каталога стартуют раньше
+  if (!to.meta.requiresAuth && !to.meta.requiresAdmin) return;
+
   const {
     data: { session },
   } = await supabase.auth.getSession();

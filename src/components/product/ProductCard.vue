@@ -1,18 +1,37 @@
 <script setup lang="ts">
-import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
+import { fallbackToOriginal, thumbUrl } from "@/lib/imageUpload";
+import { loadFonts } from "@/lib/fonts";
 import { RouterLink } from "vue-router";
 import type { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/composables/useCart";
 import { useToast } from "@/composables/useToast";
 import { ShoppingCart, Sparkles } from "lucide-vue-next";
-import { computed, ref } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
+import { useIntersectionObserver } from "@vueuse/core";
 import { buildCartItem, useProductOptions } from "@/composables/useProductOptions";
 import { defaultSelection, optionsForCategory } from "@/lib/productOptions";
 
 const props = defineProps<{
   product: Product;
+  /** Карточка на первом экране: грузим картинку сразу и с высоким приоритетом (LCP) */
+  priority?: boolean;
 }>();
+
+// Картинки ниже первого экрана грузим, только когда карточка подъезжает к экрану.
+// Встроенный loading="lazy" на телефоне качает с запасом в 1–2 экрана, и эти
+// картинки отнимают канал у главной картинки (LCP).
+const imageBox = useTemplateRef<HTMLElement>("imageBox");
+const showImage = ref(!!props.priority);
+const { stop: stopObserver } = useIntersectionObserver(
+  imageBox,
+  ([entry]) => {
+    if (!entry?.isIntersecting) return;
+    showImage.value = true;
+    stopObserver();
+  },
+  { rootMargin: "100px" },
+);
 
 const { addItem } = useCart();
 const { toast } = useToast();
@@ -49,12 +68,19 @@ function getBadge(): { label: string; class: string } | null {
       tabindex="-1"
       aria-hidden="true"
     >
-      <div class="relative aspect-[4/3] overflow-hidden bg-secondary">
+      <div ref="imageBox" class="relative aspect-[4/3] overflow-hidden bg-secondary">
         <img
-          :src="product.image_url || PLACEHOLDER_IMAGE"
+          v-if="showImage"
+          :src="thumbUrl(product.image_url)"
           alt=""
+          width="480"
+          height="360"
           class="h-full w-full object-cover transition duration-500 group-hover:scale-110"
-          loading="lazy"
+          :loading="priority ? 'eager' : 'lazy'"
+          :fetchpriority="priority ? 'high' : 'low'"
+          decoding="async"
+          @load="priority && loadFonts()"
+          @error="fallbackToOriginal($event, product.image_url)"
         />
         <div
           class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"

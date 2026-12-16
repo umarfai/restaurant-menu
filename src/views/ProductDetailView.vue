@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
+import { fallbackToOriginal, imageVariantUrl } from "@/lib/imageUpload";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
+import { CATALOG_STALE_TIME } from "@/composables/useProducts";
+import { loadFonts } from "@/lib/fonts";
 import { supabase } from "@/lib/supabaseClient";
 import { useCart } from "@/composables/useCart";
 import { useToast } from "@/composables/useToast";
@@ -41,6 +43,7 @@ const {
     if (error) throw error;
     return data as Product | null;
   },
+  staleTime: CATALOG_STALE_TIME,
 });
 
 // Код 22P02 — id не похож на uuid, показываем «не найдено»
@@ -99,8 +102,19 @@ function handleAddToCart(): void {
         <!-- Изображение -->
         <div class="relative">
           <img
-            :src="product.image_url || PLACEHOLDER_IMAGE"
+            :src="imageVariantUrl(product.image_url, 'medium')"
+            :srcset="
+              product.image_url
+                ? `${imageVariantUrl(product.image_url, 'medium')} 640w, ${product.image_url} 1200w`
+                : undefined
+            "
+            sizes="(min-width: 768px) 50vw, calc(100vw - 4rem)"
             :alt="product.name"
+            width="900"
+            height="900"
+            fetchpriority="high"
+            @load="loadFonts"
+            @error="fallbackToOriginal($event, product.image_url)"
             class="w-full aspect-square object-cover rounded-2xl shadow-card"
           />
         </div>

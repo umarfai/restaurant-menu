@@ -62,15 +62,27 @@ test("админ загружает фото товара в Storage (WebP)", as
   expect(res.ok()).toBe(true);
   expect(res.headers()["content-type"]).toBe("image/webp");
 
-  // Убираем тестовый файл из Storage (удалять может только админ) и закрываем форму
-  const path = src.split("/object/public/")[1];
+  // Рядом с оригиналом — уменьшенные копии (PERF-1)
+  const [base, path] = src.split("/object/public/products/");
+  const variants = ["small", "thumbs", "md"].map((dir) => `${dir}/${path}`);
+  for (const variant of variants) {
+    const copy = await page.request.get(`${base}/object/public/products/${variant}`);
+    expect(copy.ok(), variant).toBe(true);
+  }
+
+  // Убираем тестовые файлы из Storage (удалять может только админ) и закрываем форму
   const status = await page.evaluate(
     `(async () => {
       const key = Object.keys(localStorage).find((k) => k.endsWith("-auth-token"));
       const token = JSON.parse(localStorage.getItem(key)).access_token;
-      const res = await fetch("${process.env.VITE_SUPABASE_URL}/storage/v1/object/${path}", {
+      const res = await fetch("${process.env.VITE_SUPABASE_URL}/storage/v1/object/products", {
         method: "DELETE",
-        headers: { Authorization: "Bearer " + token, apikey: "${process.env.VITE_SUPABASE_ANON_KEY}" },
+        headers: {
+          Authorization: "Bearer " + token,
+          apikey: "${process.env.VITE_SUPABASE_ANON_KEY}",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ prefixes: ${JSON.stringify([path, ...variants])} }),
       });
       return res.status + " " + (await res.text());
     })()`,

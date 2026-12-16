@@ -4,6 +4,7 @@ import { VueQueryPlugin } from "@tanstack/vue-query";
 import App from "./App.vue";
 import router from "./router";
 import "@/assets/main.css";
+import { loadFontsLater } from "@/lib/fonts";
 
 const app = createApp(App);
 
@@ -16,3 +17,5 @@ app.config.errorHandler = (err, _instance, info) => {
 };
 
 app.mount("#app");
+
+loadFontsLater();

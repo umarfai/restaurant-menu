@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
+import { fallbackToOriginal, imageVariantUrl } from "@/lib/imageUpload";
 import { useCart } from "@/composables/useCart";
 import { formatPrice } from "@/lib/utils";
 import Button from "@/components/ui/Button.vue";
@@ -28,8 +28,13 @@ const { items, total, removeItem, updateQuantity } = useCart();
     >
       <div v-for="item in items" :key="item.key" class="flex gap-4 p-4 rounded-lg border bg-card">
         <img
-          :src="item.image_url || PLACEHOLDER_IMAGE"
+          :src="imageVariantUrl(item.image_url, 'small')"
           alt=""
+          width="80"
+          height="80"
+          loading="lazy"
+          decoding="async"
+          @error="fallbackToOriginal($event, item.image_url)"
           class="h-20 w-20 rounded-md object-cover shrink-0"
         />
         <div class="flex-1 min-w-0">

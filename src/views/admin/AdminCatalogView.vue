@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
+import { fallbackToOriginal, imageVariantUrl } from "@/lib/imageUpload";
 import { computed, ref, watch } from "vue";
 import Badge from "@/components/ui/Badge.vue";
 import Button from "@/components/ui/Button.vue";
@@ -116,7 +116,15 @@ function closeForm(): void {
     </StateMessage>
     <div v-else class="space-y-2">
       <Card v-for="p in filteredProducts" :key="p.id" class="flex items-center gap-4 p-4">
-        <img :src="p.image_url || PLACEHOLDER_IMAGE" :alt="p.name" class="h-12 w-12 shrink-0 rounded object-cover" />
+        <img
+          :src="imageVariantUrl(p.image_url, 'small')"
+          :alt="p.name"
+          width="48"
+          height="48"
+          loading="lazy"
+          class="h-12 w-12 shrink-0 rounded object-cover"
+          @error="fallbackToOriginal($event, p.image_url)"
+        />
         <div class="min-w-0 flex-1">
           <p class="truncate text-sm font-medium">{{ p.name }}</p>
           <p class="text-xs text-muted-foreground">{{ p.category }} · {{ p.brand }}</p>

@@ -4,16 +4,91 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
     <title>Печь &amp; Сыр — пиццерия</title>
+    <script>
+      // Главный запрос первого экрана (товары главной или товар по ссылке)
+      // стартует сразу, параллельно со скачиванием JS. Приложение подхватит
+      // ответ в src/lib/supabaseClient.ts (takePrefetched). Только для гостей:
+      // с входом запросы идут с токеном пользователя.
+      (function () {
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            if (/^sb-.+-auth-token$/.test(localStorage.key(i) || "")) return;
+          }
+          var rest = "%VITE_SUPABASE_URL%/rest/v1/";
+          var path = location.pathname;
+          var product = path.match(/^\/product\/([0-9a-f-]{36})\/?$/);
+          var url = null;
+          if (path === "/" && !location.search) {
+            url = rest + "products?select=*&order=created_at.desc&offset=0&limit=13";
+          } else if (product) {
+            url = rest + "products?select=*&id=eq." + product[1];
+          }
+          if (!url) return;
+          var response = fetch(url + "&apikey=%VITE_SUPABASE_ANON_KEY%");
+          window.__restPrefetch = { url: url, at: Date.now(), response: response };
+
+          // Как только пришли данные — сразу грузим картинку первого экрана,
+          // не дожидаясь JS. Адреса копий и srcset/sizes те же, что в
+          // imageVariantUrl (src/lib/imageUpload.ts), ProductCard и ProductDetailView.
+          var storage = "%VITE_SUPABASE_URL%/storage/v1/object/public/products/";
+          var variant = function (src, dir) {
+            return src && src.indexOf(storage) === 0
+              ? storage + dir + "/" + src.slice(storage.length)
+              : null;
+          };
+          var preload = function (href, srcset, sizes) {
+            if (!href) return;
+            var link = document.createElement("link");
+            link.rel = "preload";
+            link.as = "image";
+            link.fetchPriority = "high";
+            if (srcset) {
+              link.imageSrcset = srcset;
+              link.imageSizes = sizes;
+            }
+            link.href = href;
+            document.head.appendChild(link);
+          };
+          response
+            .then(function (res) {
+              return res.ok ? res.clone().json() : [];
+            })
+            .then(function (rows) {
+              if (product) {
+                var src = rows[0] && rows[0].image_url;
+                var medium = variant(src, "md");
+                if (medium) {
+                  preload(
+                    medium,
+                    medium + " 640w, " + src + " 1200w",
+                    "(min-width: 768px) 50vw, calc(100vw - 4rem)",
+                  );
+                }
+              } else {
+                rows.slice(0, 2).forEach(function (row) {
+                  preload(variant(row.image_url, "thumbs"));
+                });
+              }
+            })
+            .catch(function () {});
+        } catch (e) {
+          // без заготовки приложение просто сделает запрос само
+        }
+      })();
+    </script>
   </head>
   <body class="font-sans antialiased">
-    <div id="app"></div>
+    <div id="app">
+      <!-- Каркас до запуска JS (быстрый первый экран); Vue заменяет его при монтировании -->
+      <header class="sticky top-0 z-40 w-full bg-card shadow-header">
+        <div class="container mx-auto flex h-16 items-center gap-2 px-4">
+          <img src="/favicon.svg" alt="" width="36" height="36" class="h-9 w-9" />
+          <span class="sr-only font-display text-base font-bold text-foreground sm:not-sr-only">Печь &amp; Сыр</span>
+        </div>
+      </header>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

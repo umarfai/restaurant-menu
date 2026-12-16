@@ -4,6 +4,18 @@ export const IMAGE_BUCKET = "products";
 const MAX_SIDE = 1200;
 const QUALITY = 0.82;
 
+/**
+ * Уменьшенные копии картинки (Storage на бесплатном плане не умеет ресайз):
+ * small — stories, корзина, списки админки; thumb — карточки; medium — страница товара.
+ * Лежат в <папка>/<путь оригинала>. Размеры совпадают с scripts/make-thumbnails.mjs.
+ */
+export const IMAGE_VARIANTS = {
+  small: { dir: "small", width: 200, quality: 0.7 },
+  thumb: { dir: "thumbs", width: 480, quality: 0.7 },
+  medium: { dir: "md", width: 640, quality: 0.65 },
+} as const;
+type ImageVariant = keyof typeof IMAGE_VARIANTS;
+
 /** Картинка-заглушка из public/, если у товара/story нет фото */
 export const PLACEHOLDER_IMAGE = "/placeholder-pizza.svg";
 
@@ -12,31 +24,75 @@ export function isOwnImage(url: string): boolean {
   return url.startsWith("/") || url.startsWith(`${import.meta.env.VITE_SUPABASE_URL}/storage/`);
 }
 
-function canvasToBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob | null> {
-  return new Promise((resolve) => canvas.toBlob(resolve, type, QUALITY));
+const storagePrefix = () =>
+  `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/${IMAGE_BUCKET}/`;
+
+/**
+ * Ссылка на уменьшенную копию картинки из нашего Storage:
+ * .../products/<путь> -> .../products/thumbs/<путь>. Остальные ссылки — как есть.
+ */
+export function imageVariantUrl(url: string | null | undefined, variant: ImageVariant): string {
+  if (!url) return PLACEHOLDER_IMAGE;
+  const prefix = storagePrefix();
+  if (!url.startsWith(prefix)) return url;
+  return `${prefix}${IMAGE_VARIANTS[variant].dir}/${url.slice(prefix.length)}`;
+}
+
+export const thumbUrl = (url: string | null | undefined) => imageVariantUrl(url, "thumb");
+
+/** Для @error у <img> с копией: если копии нет — показываем оригинал */
+export function fallbackToOriginal(event: Event, url: string | null | undefined): void {
+  const img = event.target as HTMLImageElement;
+  const original = url || PLACEHOLDER_IMAGE;
+  if (img.getAttribute("src") === original) return;
+  img.removeAttribute("srcset");
+  img.src = original;
+}
+
+function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  type: string,
+  quality: number,
+): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
 /**
- * Сжимает изображение: длинная сторона не больше 1200 px, формат WebP.
- * Если браузер не умеет кодировать WebP (старый Safari) — JPEG.
+ * Сжимает изображение в WebP (старый Safari без WebP — JPEG).
+ * maxSide — длинная сторона, maxWidth — ширина (для превью).
  */
-export async function compressImage(file: File): Promise<Blob> {
+export async function compressImage(
+  file: Blob,
+  { maxSide = MAX_SIDE, maxWidth = Infinity, quality = QUALITY } = {},
+): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(
+    1,
+    maxSide / Math.max(bitmap.width, bitmap.height),
+    maxWidth / bitmap.width,
+  );
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
 
-  const webp = await canvasToBlob(canvas, "image/webp");
+  const webp = await canvasToBlob(canvas, "image/webp", quality);
   if (webp?.type === "image/webp") return webp;
-  const jpeg = await canvasToBlob(canvas, "image/jpeg");
+  const jpeg = await canvasToBlob(canvas, "image/jpeg", quality);
   if (!jpeg) throw new Error("Не удалось обработать изображение");
   return jpeg;
 }
 
-/** Сжимает и загружает файл в Storage, возвращает публичную ссылку */
+async function uploadBlob(path: string, blob: Blob): Promise<void> {
+  const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, blob, {
+    contentType: blob.type,
+    cacheControl: "31536000",
+  });
+  if (error) throw error;
+}
+
+/** Сжимает и загружает файл и его уменьшенные копии в Storage, возвращает ссылку на оригинал */
 export async function uploadImage(file: File, folder: string): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("Выберите файл изображения");
 
@@ -44,11 +100,12 @@ export async function uploadImage(file: File, folder: string): Promise<string> {
   const ext = blob.type === "image/webp" ? "webp" : "jpg";
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
 
-  const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, blob, {
-    contentType: blob.type,
-    cacheControl: "31536000",
-  });
-  if (error) throw error;
+  await uploadBlob(path, blob);
+  for (const { dir, width, quality } of Object.values(IMAGE_VARIANTS)) {
+    const copy = await compressImage(blob, { maxWidth: width, quality });
+    // Копия с тем же расширением, чтобы imageVariantUrl() её нашла
+    if (copy.type === blob.type) await uploadBlob(`${dir}/${path}`, copy);
+  }
 
   return supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
 }

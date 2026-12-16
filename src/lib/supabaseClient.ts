@@ -34,17 +34,76 @@ function headerEntries(headers: HeadersInit): Array<[string, string]> {
   return Object.entries(headers);
 }
 
+const REST_PREFIX = `${supabaseUrl}/rest/v1/`;
+
+declare global {
+  interface Window {
+    /** Заготовленный в index.html запрос первого экрана */
+    __restPrefetch?: { url: string; at: number; response: Promise<Response> };
+  }
+}
+
+/**
+ * Ответ на запрос, уже начатый скриптом в index.html (тот же адрес, не старше
+ * 10 с). Используется один раз; если заготовка не удалась — null.
+ */
+function takePrefetched(url: string): Promise<Response> | null {
+  const prefetch = window.__restPrefetch;
+  if (!prefetch || prefetch.url !== url) return null;
+  window.__restPrefetch = undefined;
+  if (Date.now() - prefetch.at > 10_000) return null;
+  return prefetch.response;
+}
+/** Заголовки supabase-js, которые для анонимного GET можно не отправлять */
+const ANON_HEADERS = new Set(["apikey", "authorization", "x-client-info", "content-type"]);
+
+/**
+ * Анонимный GET к REST (гость, без сессии) превращаем в «простой» запрос:
+ * ключ — в адрес (?apikey=), свои заголовки убираем. Тогда браузеру не нужен
+ * CORS-preflight — минус один круг до сервера на каждый запрос каталога.
+ * Возвращает null, если запрос не подходит (есть сессия, фильтры Prefer и т.п.).
+ */
+function toSimpleRequest(
+  url: string,
+  headers: Array<[string, string]>,
+): [string, Array<[string, string]>] | null {
+  const kept: Array<[string, string]> = [];
+  for (const [name, value] of headers) {
+    const key = name.toLowerCase();
+    if (key === "authorization" && value !== `Bearer ${supabaseAnonKey}`) return null;
+    if (key === "accept-profile" && value !== "public") return null;
+    if (key === "accept") kept.push([name, value]);
+    else if (!ANON_HEADERS.has(key) && key !== "accept-profile") return null;
+  }
+  const simple = new URL(url);
+  simple.searchParams.set("apikey", supabaseAnonKey);
+  return [simple.toString(), kept];
+}
+
 /**
  * Обёртка над fetch: очищает все заголовки от non-ISO-8859-1 символов
  * ДО передачи в браузерный fetch.
  */
-function safeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  if (init?.headers) {
-    const raw = headerEntries(init.headers);
-    const cleaned: Array<[string, string]> = raw.map(([k, v]) => [sanitize(k), sanitize(v)]);
-    return fetch(input, { ...init, headers: cleaned });
+async function safeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  if (!init?.headers) return fetch(input, init);
+
+  const raw = headerEntries(init.headers);
+  const cleaned: Array<[string, string]> = raw.map(([k, v]) => [sanitize(k), sanitize(v)]);
+
+  const url = typeof input === "string" ? input : input instanceof URL ? input.href : null;
+  const method = (init.method ?? "GET").toUpperCase();
+  const simple =
+    url?.startsWith(REST_PREFIX) && method === "GET" ? toSimpleRequest(url, cleaned) : null;
+  if (simple) {
+    const accept = simple[1].find(([k]) => k.toLowerCase() === "accept")?.[1] ?? "";
+    const prefetched = accept.includes("vnd.pgrst") ? null : takePrefetched(url!);
+    const res = prefetched
+      ? await prefetched.catch(() => fetch(simple[0], { ...init, headers: simple[1] }))
+      : await fetch(simple[0], { ...init, headers: simple[1] });
+    // Если шлюз не принял ключ из адреса — обычный запрос
+    if (res.status !== 401) return res;
   }
-  return fetch(input, init);
+  return fetch(input, { ...init, headers: cleaned });
 }
 
 // Принудительная очистка битых Supabase-сессий из localStorage

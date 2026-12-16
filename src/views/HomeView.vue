@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
+import { fallbackToOriginal, imageVariantUrl } from "@/lib/imageUpload";
 import { ref, computed, watch, onMounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
-import { useProducts } from "@/composables/useProducts";
+import { CATALOG_STALE_TIME, useProducts } from "@/composables/useProducts";
 import ProductCard from "@/components/product/ProductCard.vue";
 import ProductCardSkeleton from "@/components/product/ProductCardSkeleton.vue";
 import { supabase } from "@/lib/supabaseClient";
@@ -34,6 +34,7 @@ const { data: categoryData } = useQuery({
       sort_order: number;
     }>;
   },
+  staleTime: CATALOG_STALE_TIME,
 });
 
 const categoryTabs = computed(() => [
@@ -60,6 +61,7 @@ const { data: storiesData, isLoading: storiesLoading } = useQuery({
       category: string;
     }>;
   },
+  staleTime: CATALOG_STALE_TIME,
 });
 
 const stories = computed(() => storiesData.value ?? []);
@@ -141,8 +143,12 @@ function selectCategory(cat: string): void {
               class="rounded-full bg-gradient-to-tr from-primary-strong via-primary to-primary p-[3px] transition-transform duration-200 hover:scale-105"
             >
               <img
-                :src="story.image || PLACEHOLDER_IMAGE"
+                :src="imageVariantUrl(story.image, 'small')"
                 :alt="story.title"
+                width="90"
+                height="90"
+                decoding="async"
+                @error="fallbackToOriginal($event, story.image)"
                 class="h-[74px] w-[74px] rounded-full border-[3px] border-background object-cover md:h-[90px] md:w-[90px]"
               />
             </div>
@@ -203,7 +209,12 @@ function selectCategory(cat: string): void {
 
         <template v-else-if="products.length > 0">
           <div class="grid grid-cols-2 gap-3 md:gap-4 sm:grid-cols-3 xl:grid-cols-4">
-            <ProductCard v-for="product in products" :key="product.id" :product="product" />
+            <ProductCard
+              v-for="(product, i) in products"
+              :key="product.id"
+              :product="product"
+              :priority="i < 2"
+            />
           </div>
 
           <div v-if="hasNextPage" class="mt-6 flex justify-center">

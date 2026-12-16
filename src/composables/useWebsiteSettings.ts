@@ -1,6 +1,7 @@
 import { computed } from "vue";
 import { useQuery } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
+import { CATALOG_STALE_TIME } from "@/composables/useProducts";
 
 export type SiteSettings = {
   siteName: string;
@@ -36,6 +37,7 @@ export function useWebsiteSettings() {
         setting_value: Partial<SiteSettings>;
       } | null;
     },
+    staleTime: CATALOG_STALE_TIME,
   });
 
   const siteSettings = computed<SiteSettings>(() => {

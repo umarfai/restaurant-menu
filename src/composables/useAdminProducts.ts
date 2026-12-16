@@ -36,6 +36,7 @@ export function useAdminProducts() {
     onSuccess: (_data, { id }) => {
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
       toast({ title: id ? "Товар обновлён" : "Товар добавлен" });
     },
     onError: (err) => {

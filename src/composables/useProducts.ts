@@ -5,17 +5,22 @@ import { computed, type Ref } from "vue";
 
 const PER_PAGE = 12;
 
+/** Каталог меняется редко: 5 минут не перезапрашиваем (админка сбрасывает кэш сама) */
+export const CATALOG_STALE_TIME = 1000 * 60 * 5;
+
 export function useProducts(filters: Ref<ProductFilters>) {
   return useInfiniteQuery({
     queryKey: computed(() => ["products", filters.value]),
     queryFn: async ({ pageParam = 0 }) => {
       const f = filters.value;
       const from = pageParam * PER_PAGE;
-      const to = from + PER_PAGE - 1;
+      // На 1 строку больше: так узнаём, есть ли следующая страница, без
+      // count=exact (подсчёт всех строк замедлял ответ на 0,1–0,5 с)
+      const to = from + PER_PAGE;
 
       let query = supabase
         .from("products")
-        .select("*", { count: "exact" })
+        .select("*")
         .order("created_at", { ascending: false })
         .range(from, to);
 
@@ -35,20 +40,19 @@ export function useProducts(filters: Ref<ProductFilters>) {
         query = query.lte("price", f.max_price);
       }
 
-      const { data, error, count } = await query;
+      const { data, error } = await query;
       if (error) throw error;
 
+      const rows = data as Product[];
       return {
-        products: data as Product[],
-        total: count ?? 0,
+        products: rows.slice(0, PER_PAGE),
+        hasMore: rows.length > PER_PAGE,
         page: pageParam as number,
       };
     },
-    getNextPageParam: (lastPage) => {
-      const nextPage = lastPage.page + 1;
-      return nextPage * PER_PAGE < lastPage.total ? nextPage : undefined;
-    },
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
     initialPageParam: 0,
+    staleTime: CATALOG_STALE_TIME,
   });
 }
 
@@ -65,6 +69,7 @@ export function useProduct(id: Ref<string>) {
       return data as Product;
     },
     enabled: computed(() => !!id.value),
+    staleTime: CATALOG_STALE_TIME,
   });
 }
 

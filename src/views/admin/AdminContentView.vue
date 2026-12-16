@@ -5,7 +5,7 @@ import Card from "@/components/ui/Card.vue";
 import Input from "@/components/ui/Input.vue";
 import Textarea from "@/components/ui/Textarea.vue";
 import ImageUpload from "@/components/admin/ImageUpload.vue";
-import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
+import { fallbackToOriginal, imageVariantUrl } from "@/lib/imageUpload";
 import { useAdminSettings, type PromoSettings } from "@/composables/useAdminSettings";
 import { useAdminStories, type StoryInput } from "@/composables/useAdminStories";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
@@ -107,7 +107,13 @@ watch(
         <div v-else class="space-y-2">
           <Card v-for="s in stories" :key="s.id" class="overflow-hidden p-0">
             <div class="grid gap-0 md:grid-cols-[180px_1fr]">
-              <img :src="s.image || PLACEHOLDER_IMAGE" :alt="s.title" class="h-full w-full object-cover" />
+              <img
+                :src="imageVariantUrl(s.image, 'small')"
+                :alt="s.title"
+                loading="lazy"
+                class="h-full w-full object-cover"
+                @error="fallbackToOriginal($event, s.image)"
+              />
               <div class="p-4">
                 <div class="mb-2 flex items-center justify-between gap-2">
                   <span

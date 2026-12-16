@@ -5,8 +5,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ["Unbounded", "Manrope", "sans-serif"],
-        sans: ["Manrope", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        display: ["Unbounded Variable", "Manrope Variable", "sans-serif"],
+        sans: ["Manrope Variable", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
       },
       colors: {
         /* shadcn-vue CSS переменные */
