@@ -40,7 +40,24 @@
 
 ## PERF-2. SEO
 
-**Статус:** ожидает.
+**Статус:** готово.
+
+**Сделано:**
+- `title`/`description` каждой страницы — `meta` маршрута в `src/router/index.ts`,
+  ставит `setPageMeta` (`src/lib/seo.ts`); товар — по названию и описанию товара.
+- `index.html`: `lang="ru"`, description, Open Graph по умолчанию, картинка
+  бренда `public/og-image.png` (1200×630). Полный адрес картинки — из
+  `VITE_SITE_URL` (на Vercel сам берётся домен продакшена, `vite.config.ts`).
+- Превью товара в мессенджерах: боты не запускают JS, поэтому `vercel.json`
+  отправляет ботов (по User-Agent) с `/product/:id` в функцию `api/page-meta.ts`:
+  она берёт `index.html` и подставляет название, описание с ценой и фото
+  (копия 640 px). Люди получают обычный статический `index.html`.
+- `robots.txt` и `sitemap.xml` — функции `api/robots.ts`, `api/sitemap.ts`
+  (домен из запроса). В `npm run dev`/`preview` их отдаёт плагин в `vite.config.ts`.
+- Тест: `e2e/seo.spec.ts`.
+
+**Итог Lighthouse (мобильный, `vite preview`):** SEO 100 на главной и товаре.
+Превью в Telegram/WhatsApp проверить после деплоя (OPS-1).
 
 **Сделать:** `<title>` и `description` для каждого маршрута, Open Graph для
 товара, `robots.txt`, `sitemap.xml`, `lang="ru"`.

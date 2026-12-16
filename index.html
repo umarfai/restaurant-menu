@@ -6,6 +6,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
     <title>Печь &amp; Сыр — пиццерия</title>
+    <!-- SEO (PERF-2): страницы меняют title/description сами (src/lib/seo.ts),
+         превью товара для ботов собирает api/page-meta.ts -->
+    <meta
+      name="description"
+      content="Пиццерия «Печь &amp; Сыр»: пицца из печи, закуски, десерты и напитки с доставкой. Закажите онлайн за пару кликов."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Печь &amp; Сыр" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="Печь &amp; Сыр — пиццерия" />
+    <meta
+      property="og:description"
+      content="Пицца из печи, закуски, десерты и напитки с доставкой. Закажите онлайн за пару кликов."
+    />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script>
       // Главный запрос первого экрана (товары главной или товар по ссылке)
       // стартует сразу, параллельно со скачиванием JS. Приложение подхватит

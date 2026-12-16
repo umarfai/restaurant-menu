@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/product/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|facebookexternalhit|WhatsApp|vkShare|Viber|SkypeUriPreview|Slack|Discord|Yandex|Google|Pinterest|redditbot|Embedly|Iframely).*"
+        }
+      ],
+      "destination": "/api/page-meta?product=:id"
+    },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/robots.txt", "destination": "/api/robots" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

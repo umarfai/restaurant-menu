@@ -5,6 +5,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
 import { CATALOG_STALE_TIME } from "@/composables/useProducts";
 import { loadFonts } from "@/lib/fonts";
+import { setPageMeta } from "@/lib/seo";
 import { supabase } from "@/lib/supabaseClient";
 import { useCart } from "@/composables/useCart";
 import { useToast } from "@/composables/useToast";
@@ -45,6 +46,16 @@ const {
   },
   staleTime: CATALOG_STALE_TIME,
 });
+
+// SEO: название и описание товара во вкладке и в meta (превью для ботов — api/product-meta.ts)
+watch(
+  product,
+  (item) => {
+    if (item) setPageMeta({ title: item.name, description: item.description || item.name });
+    else if (item === null) setPageMeta({ title: "Товар не найден" });
+  },
+  { immediate: true },
+);
 
 // Код 22P02 — id не похож на uuid, показываем «не найдено»
 const isBadId = computed(() => (error.value as { code?: string } | null)?.code === "22P02");
