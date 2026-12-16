@@ -28,14 +28,28 @@ const storagePrefix = () =>
   `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/${IMAGE_BUCKET}/`;
 
 /**
+ * Картинки Storage отдаются через наш домен: /sb-img/... (OPS-1). На Vercel это
+ * rewrite с кэшем CDN (vercel.json), локально — proxy Vite (vite.config.ts).
+ * Тот же домен и соединение, что у страницы: без отдельного соединения к Supabase.
+ */
+const PROXY_PREFIX = `/sb-img/${IMAGE_BUCKET}/`;
+
+/** Ссылка на картинку из нашего Storage — через свой домен; остальные — как есть */
+export function imageUrl(url: string | null | undefined): string {
+  if (!url) return PLACEHOLDER_IMAGE;
+  const prefix = storagePrefix();
+  return url.startsWith(prefix) ? PROXY_PREFIX + url.slice(prefix.length) : url;
+}
+
+/**
  * Ссылка на уменьшенную копию картинки из нашего Storage:
- * .../products/<путь> -> .../products/thumbs/<путь>. Остальные ссылки — как есть.
+ * .../products/<путь> -> /sb-img/products/thumbs/<путь>. Остальные ссылки — как есть.
  */
 export function imageVariantUrl(url: string | null | undefined, variant: ImageVariant): string {
   if (!url) return PLACEHOLDER_IMAGE;
   const prefix = storagePrefix();
   if (!url.startsWith(prefix)) return url;
-  return `${prefix}${IMAGE_VARIANTS[variant].dir}/${url.slice(prefix.length)}`;
+  return `${PROXY_PREFIX}${IMAGE_VARIANTS[variant].dir}/${url.slice(prefix.length)}`;
 }
 
 export const thumbUrl = (url: string | null | undefined) => imageVariantUrl(url, "thumb");
@@ -43,7 +57,7 @@ export const thumbUrl = (url: string | null | undefined) => imageVariantUrl(url,
 /** Для @error у <img> с копией: если копии нет — показываем оригинал */
 export function fallbackToOriginal(event: Event, url: string | null | undefined): void {
   const img = event.target as HTMLImageElement;
-  const original = url || PLACEHOLDER_IMAGE;
+  const original = imageUrl(url);
   if (img.getAttribute("src") === original) return;
   img.removeAttribute("srcset");
   img.src = original;

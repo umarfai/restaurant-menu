@@ -25,7 +25,8 @@ test("главная: товары загружаются, фильтр по к�
 test("главная: ошибка загрузки меню и повтор", async ({ page }) => {
   // Первые запросы товаров падают (с учётом повторов vue-query), потом сеть «возвращается»
   let fail = true;
-  await page.route("**/rest/v1/products*", (route) =>
+  // /sb-rest/products — заготовка первого экрана через наш домен (index.html, OPS-1)
+  await page.route(/\/(rest\/v1|sb-rest)\/products/, (route) =>
     fail ? route.fulfill({ status: 500, body: "{}" }) : route.continue(),
   );
   await page.goto("/");

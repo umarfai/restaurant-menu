@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { fallbackToOriginal, imageVariantUrl } from "@/lib/imageUpload";
+import { fallbackToOriginal, imageUrl, imageVariantUrl } from "@/lib/imageUpload";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
@@ -116,7 +116,7 @@ function handleAddToCart(): void {
             :src="imageVariantUrl(product.image_url, 'medium')"
             :srcset="
               product.image_url
-                ? `${imageVariantUrl(product.image_url, 'medium')} 640w, ${product.image_url} 1200w`
+                ? `${imageVariantUrl(product.image_url, 'medium')} 640w, ${imageUrl(product.image_url)} 1200w`
                 : undefined
             "
             sizes="(min-width: 768px) 50vw, calc(100vw - 4rem)"

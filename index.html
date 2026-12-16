@@ -51,17 +51,22 @@
             url = rest + "products?select=*&id=eq." + product[1];
           }
           if (!url) return;
-          var response = fetch(url + "&apikey=%VITE_SUPABASE_ANON_KEY%");
+          // Через свой домен (/sb-rest/ → Supabase, кэш CDN Vercel, см. vercel.json)
+          var response = fetch(
+            url.replace(rest, "/sb-rest/") + "&apikey=%VITE_SUPABASE_ANON_KEY%",
+          );
           window.__restPrefetch = { url: url, at: Date.now(), response: response };
 
           // Как только пришли данные — сразу грузим картинку первого экрана,
           // не дожидаясь JS. Адреса копий и srcset/sizes те же, что в
           // imageVariantUrl (src/lib/imageUpload.ts), ProductCard и ProductDetailView.
           var storage = "%VITE_SUPABASE_URL%/storage/v1/object/public/products/";
+          var own = function (src) {
+            return src && src.indexOf(storage) === 0 ? src.slice(storage.length) : null;
+          };
           var variant = function (src, dir) {
-            return src && src.indexOf(storage) === 0
-              ? storage + dir + "/" + src.slice(storage.length)
-              : null;
+            var rest = own(src);
+            return rest ? "/sb-img/products/" + dir + "/" + rest : null;
           };
           var preload = function (href, srcset, sizes) {
             if (!href) return;
@@ -87,7 +92,7 @@
                 if (medium) {
                   preload(
                     medium,
-                    medium + " 640w, " + src + " 1200w",
+                    medium + " 640w, /sb-img/products/" + own(src) + " 1200w",
                     "(min-width: 768px) 50vw, calc(100vw - 4rem)",
                   );
                 }

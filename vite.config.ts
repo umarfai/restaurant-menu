@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type Connect, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Connect, type Plugin, type ProxyOptions } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath, URL } from "node:url";
@@ -80,8 +80,9 @@ function pwa() {
           options: { precacheFallback: { fallbackURL: "/offline.html" } },
         },
         {
-          // фото товаров и stories (адреса копий не меняются, см. PERF-1)
-          urlPattern: /\/storage\/v1\/object\/public\//,
+          // фото товаров и stories (адреса копий не меняются, см. PERF-1);
+          // /sb-img/ — те же файлы Storage через наш домен (OPS-1)
+          urlPattern: /\/sb-img\/|\/storage\/v1\/object\/public\//,
           handler: "CacheFirst",
           options: {
             cacheName: "images",
@@ -94,11 +95,32 @@ function pwa() {
   });
 }
 
+/**
+ * Пути Supabase через наш домен (OPS-1): /sb-img/ — картинки Storage,
+ * /sb-rest/ — запрос первого экрана из index.html. На Vercel это rewrites
+ * с кэшем CDN (vercel.json), здесь — те же пути для dev и preview.
+ */
+function supabaseProxy(target: string): Record<string, ProxyOptions> {
+  if (!target) return {};
+  const to = (from: string, path: string): ProxyOptions => ({
+    target,
+    changeOrigin: true,
+    rewrite: (url) => url.replace(from, path),
+  });
+  return {
+    "/sb-img/": to("/sb-img/", "/storage/v1/object/public/"),
+    "/sb-rest/": to("/sb-rest/", "/rest/v1/"),
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // Функциям api/ нужны ключи Supabase из .env (на Vercel — из настроек проекта)
   Object.assign(process.env, { ...loadEnv(mode, process.cwd(), "VITE_"), ...process.env });
+  const proxy = supabaseProxy(process.env.VITE_SUPABASE_URL ?? "");
   return {
     plugins: [vue(), seoFiles(), pwa()],
+    server: { proxy },
+    preview: { proxy },
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
