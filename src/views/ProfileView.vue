@@ -81,7 +81,13 @@ async function handleSave(): Promise<void> {
       <form class="grid gap-3 sm:grid-cols-2" @submit.prevent="handleSave">
         <div class="space-y-1">
           <label for="profile-name" class="text-sm font-medium">Имя</label>
-          <Input id="profile-name" v-model="editName" autocomplete="name" placeholder="Ваше имя" />
+          <Input
+            id="profile-name"
+            v-model="editName"
+            autocomplete="name"
+            maxlength="100"
+            placeholder="Ваше имя"
+          />
         </div>
         <div class="space-y-1">
           <label for="profile-phone" class="text-sm font-medium">Телефон</label>

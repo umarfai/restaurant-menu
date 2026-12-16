@@ -19,7 +19,7 @@ const submitting = ref(false);
 const schema = toTypedSchema(
   z
     .object({
-      full_name: z.string().min(2, "Минимум 2 символа"),
+      full_name: z.string().trim().min(2, "Минимум 2 символа").max(100, "Максимум 100 символов"),
       email: z.string().email("Некорректный email"),
       password: z.string().min(6, "Минимум 6 символов"),
       confirm_password: z.string(),
@@ -75,6 +75,7 @@ const onSubmit = handleSubmit(async (values) => {
           v-model="fullName"
           v-bind="fullNameProps"
           autocomplete="name"
+          maxlength="100"
           placeholder="Иван Иванов"
         />
         <p v-if="errors.full_name" class="text-xs text-destructive">

@@ -1,6 +1,6 @@
 -- ============================================================
 -- Актуальная схема живой БД (снимок, только документация)
--- Снято через Supabase MCP: 2026-12-13, обновлено 2026-12-17 (SEC-4, SEC-6, DES-2, UX-3, ADM-3)
+-- Снято через Supabase MCP: 2026-12-13, обновлено 2026-12-17 (SEC-4, SEC-6, DES-2, UX-3, ADM-3), 2026-12-20 (SEC-8)
 --
 -- НЕ ЗАПУСКАТЬ. Файл описывает, что есть в базе сейчас.
 -- Изменения БД — только новыми файлами supabase/YYYY_MM_DD_название.sql,
@@ -14,9 +14,11 @@
 -- ── profiles ───────────────────────────────────────────────
 create table public.profiles (
   id         uuid        primary key references auth.users(id) on delete cascade,
-  full_name  text        not null default '',
+  full_name  text        not null default ''
+               constraint profiles_full_name_length check (length(full_name) <= 100),
   role       text        not null default 'user' check (role in ('user', 'admin')),
-  avatar_url text,
+  avatar_url text
+               constraint profiles_avatar_url_length check (avatar_url is null or length(avatar_url) <= 500),
   created_at timestamptz not null default now(),
   phone      text        not null default ''
                constraint profiles_phone_format check (phone = '' or phone ~ '^\+7[0-9]{10}$'),
@@ -147,7 +149,8 @@ create policy "Product options: admin write" on public.product_options
 create table public.carts (
   id         uuid        primary key default gen_random_uuid(),
   user_id    uuid        not null unique references auth.users(id) on delete cascade,
-  items      jsonb       not null default '[]'::jsonb,
+  items      jsonb       not null default '[]'::jsonb
+               constraint carts_items_size check (pg_column_size(items) <= 65536),
   updated_at timestamptz not null default now()
 );
 alter table public.carts enable row level security;
@@ -227,7 +230,7 @@ set search_path = public
 as $$
 begin
   insert into public.profiles (id, full_name)
-  values (new.id, coalesce(new.raw_user_meta_data->>'full_name', ''))
+  values (new.id, left(coalesce(new.raw_user_meta_data->>'full_name', ''), 100))
   on conflict (id) do nothing;
   return new;
 end;
