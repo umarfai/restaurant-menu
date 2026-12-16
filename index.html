@@ -51,7 +51,7 @@
             url = rest + "products?select=*&id=eq." + product[1];
           }
           if (!url) return;
-          // Через свой домен (/sb-rest/ → Supabase, кэш CDN Vercel, см. vercel.json)
+          // Через свой домен (/sb-rest/ → Supabase, кэш CDN Vercel: api/supabase-proxy.ts)
           var response = fetch(
             url.replace(rest, "/sb-rest/") + "&apikey=%VITE_SUPABASE_ANON_KEY%",
           );

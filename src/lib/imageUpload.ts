@@ -29,7 +29,7 @@ const storagePrefix = () =>
 
 /**
  * Картинки Storage отдаются через наш домен: /sb-img/... (OPS-1). На Vercel это
- * rewrite с кэшем CDN (vercel.json), локально — proxy Vite (vite.config.ts).
+ * api/supabase-proxy.ts с кэшем CDN, локально — proxy Vite (vite.config.ts).
  * Тот же домен и соединение, что у страницы: без отдельного соединения к Supabase.
  */
 const PROXY_PREFIX = `/sb-img/${IMAGE_BUCKET}/`;

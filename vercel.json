@@ -22,43 +22,15 @@
     },
     {
       "source": "/sb-img/:path*",
-      "destination": "https://xfqzbokmaebfnojriaba.supabase.co/storage/v1/object/public/:path*"
+      "destination": "/api/supabase-proxy?kind=img&path=:path*"
     },
     {
       "source": "/sb-rest/products",
-      "destination": "https://xfqzbokmaebfnojriaba.supabase.co/rest/v1/products"
+      "destination": "/api/supabase-proxy?kind=rest"
     },
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/sb-img/:path*",
-      "headers": [
-        {
-          "key": "CDN-Cache-Control",
-          "value": "max-age=2592000"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400"
-        }
-      ]
-    },
-    {
-      "source": "/sb-rest/products",
-      "headers": [
-        {
-          "key": "CDN-Cache-Control",
-          "value": "max-age=60, stale-while-revalidate=600"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-cache"
-        }
-      ]
     }
   ]
 }

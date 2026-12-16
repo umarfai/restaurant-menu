@@ -97,8 +97,8 @@ function pwa() {
 
 /**
  * Пути Supabase через наш домен (OPS-1): /sb-img/ — картинки Storage,
- * /sb-rest/ — запрос первого экрана из index.html. На Vercel это rewrites
- * с кэшем CDN (vercel.json), здесь — те же пути для dev и preview.
+ * /sb-rest/ — запрос первого экрана из index.html. На Vercel это функция
+ * api/supabase-proxy.ts с кэшем CDN, здесь — те же пути для dev и preview.
  */
 function supabaseProxy(target: string): Record<string, ProxyOptions> {
   if (!target) return {};
