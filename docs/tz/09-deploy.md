@@ -29,7 +29,7 @@ sitemap, превью товара для ботов — проверить, ч�
 
 ## OPS-2. GitHub Actions
 
-**Статус:** ожидает. **Зависит от:** QA-1, QA-2.
+**Статус:** готово. Workflow: `.github/workflows/ci.yml`. Секреты (`VITE_SUPABASE_*`, `E2E_*`) — GitHub → Settings → Secrets and variables → Actions. Линтер в CI без `--fix`.
 
 **Сделать:** workflow на каждый push: `npm ci`, `npm run lint`, `npm run build`,
 e2e-тесты.
