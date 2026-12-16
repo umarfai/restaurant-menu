@@ -4,7 +4,11 @@
 
 ## OPS-1. Деплой на Vercel
 
-**Статус:** ожидает.
+**Статус:** готово. Сайт: https://restaurant-menu-nu-two.vercel.app
+Переменные Vercel — тип Config (не Secret: префикс `VITE_` попадает в браузер).
+Картинки Storage и запрос первого экрана идут через свой домен
+(`/sb-img/`, `/sb-rest/` → `api/supabase-proxy.ts`, кэш CDN): Lighthouse
+страницы товара 94–95. Тесты на живом сайте: `E2E_BASE_URL=<адрес> npx playwright test`.
 
 **Действия пользователя:** зарегистрироваться на vercel.com через GitHub,
 импортировать репозиторий `restaurant-menu`.
