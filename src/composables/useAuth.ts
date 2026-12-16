@@ -76,7 +76,7 @@ export function useAuth() {
       email,
       password,
       options: {
-        emailRedirectTo: window.location.origin + "/login",
+        emailRedirectTo: window.location.origin + "/auth/login",
       },
     });
     if (error) throw error;

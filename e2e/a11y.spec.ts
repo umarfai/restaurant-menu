@@ -6,6 +6,10 @@ import { addFirstProductToCart, productCards } from "./helpers";
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 async function expectNoViolations(page: Page): Promise<void> {
+  // Посреди анимации появления текст полупрозрачный — axe видит ложный низкий контраст
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== "running"),
+  );
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
