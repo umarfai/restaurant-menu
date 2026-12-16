@@ -2,9 +2,13 @@
 import { RouterLink } from "vue-router";
 import BrandLogo from "@/components/layout/BrandLogo.vue";
 import { useWebsiteSettings } from "@/composables/useWebsiteSettings";
-import { Phone, MapPin, Instagram, MessageCircle } from "lucide-vue-next";
+import SocialIcon from "@/components/layout/SocialIcon.vue";
+import { buildSocialLinks } from "@/lib/socialLinks";
+import { computed } from "vue";
+import { Phone, MapPin } from "lucide-vue-next";
 
 const { siteSettings } = useWebsiteSettings();
+const socialLinks = computed(() => buildSocialLinks(siteSettings.value));
 </script>
 
 <template>
@@ -17,23 +21,24 @@ const { siteSettings } = useWebsiteSettings();
           <p class="text-sm text-muted-foreground leading-relaxed">
             {{ siteSettings.siteTagline }}
           </p>
-          <!-- Соцсети -->
-          <div class="flex items-center gap-3 mt-4">
-            <a
-              href="#"
-              aria-label="Instagram"
-              class="flex h-11 w-11 items-center justify-center rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-colors"
-            >
-              <Instagram class="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href="#"
-              aria-label="Написать в мессенджер"
-              class="flex h-11 w-11 items-center justify-center rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-colors"
-            >
-              <MessageCircle class="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
+          <!-- Соцсети: только заполненные в Админка → Настройки -->
+          <ul
+            v-if="socialLinks.length"
+            class="flex items-center gap-3 mt-4"
+            data-testid="footer-social"
+          >
+            <li v-for="link in socialLinks" :key="link.key">
+              <a
+                :href="link.href"
+                target="_blank"
+                rel="noopener"
+                :aria-label="link.label"
+                class="flex h-11 w-11 items-center justify-center rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-colors"
+              >
+                <SocialIcon :name="link.key" />
+              </a>
+            </li>
+          </ul>
         </div>
 
         <!-- Меню -->

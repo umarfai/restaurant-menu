@@ -2,6 +2,7 @@ import { computed } from "vue";
 import { useQuery } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
 import { CATALOG_STALE_TIME } from "@/composables/useProducts";
+import type { SocialSettings } from "@/lib/socialLinks";
 
 export type SiteSettings = {
   siteName: string;
@@ -10,7 +11,7 @@ export type SiteSettings = {
   address: string;
   deliveryLine: string;
   siteTagline: string;
-};
+} & SocialSettings;
 
 export const defaultSiteSettings: SiteSettings = {
   siteName: "Печь & Сыр",
@@ -19,6 +20,10 @@ export const defaultSiteSettings: SiteSettings = {
   address: "Астана, пр. Республики 12",
   deliveryLine: "60 минут или пицца бесплатно",
   siteTagline: "Горячая пицца за 60 минут или следующая бесплатно — обещаем!",
+  // Пусто — иконка в подвале скрыта (UX-5)
+  whatsapp: "",
+  telegram: "",
+  instagram: "",
 };
 
 export function useWebsiteSettings() {
