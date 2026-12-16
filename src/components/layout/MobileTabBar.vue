@@ -65,12 +65,12 @@ const tabs = computed<Tab[]>(() => {
           :aria-current="tab.active ? 'page' : undefined"
         >
           <span class="relative">
-            <component :is="tab.icon" class="h-6 w-6" />
+            <component :is="tab.icon" class="h-6 w-6" aria-hidden="true" />
             <span
               v-if="tab.badge"
               class="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground"
             >
-              {{ tab.badge }}
+              {{ tab.badge }}<span class="sr-only"> шт.</span>
             </span>
           </span>
           {{ tab.label }}

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { RouterLink } from "vue-router";
 import { useWishlist } from "@/composables/useWishlist";
 import ProductCard from "@/components/product/ProductCard.vue";
 import ProductCardSkeleton from "@/components/product/ProductCardSkeleton.vue";
@@ -44,9 +43,7 @@ const { wishlistItems, isLoading, isError, refetch } = useWishlist();
       title="Список избранного пуст"
       description="Добавляйте товары, нажимая на сердечко."
     >
-      <RouterLink to="/">
-        <Button>Перейти в меню</Button>
-      </RouterLink>
+      <Button to="/">Перейти в меню</Button>
     </StateMessage>
   </div>
 </template>

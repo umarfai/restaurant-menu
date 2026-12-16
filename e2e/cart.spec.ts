@@ -8,10 +8,11 @@ test("товар → в корзину → изменение количеств
   const row = page.locator("div.border", { has: page.getByRole("heading", { name }) }).first();
   await expect(row).toBeVisible();
 
-  const qty = row.locator("span.w-8");
+  const qty = row.getByTestId("cart-qty");
   await expect(qty).toHaveText("1");
 
-  const [minus, plus] = [row.getByRole("button").nth(0), row.getByRole("button").nth(1)];
+  const minus = row.getByRole("button", { name: /Уменьшить количество/ });
+  const plus = row.getByRole("button", { name: /Увеличить количество/ });
   await plus.click();
   await plus.click();
   await expect(qty).toHaveText("3");
@@ -19,6 +20,6 @@ test("товар → в корзину → изменение количеств
   await expect(qty).toHaveText("2");
 
   // Удаление
-  await row.getByRole("button").nth(2).click();
+  await row.getByRole("button", { name: /Удалить из корзины/ }).click();
   await expect(page.getByText("Корзина пуста")).toBeVisible();
 });

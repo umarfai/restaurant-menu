@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PLACEHOLDER_IMAGE } from "@/lib/imageUpload";
 import { computed, ref, watch } from "vue";
-import { RouterLink, useRoute, useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
 import { supabase } from "@/lib/supabaseClient";
 import { useCart } from "@/composables/useCart";
@@ -23,7 +23,13 @@ const { toast } = useToast();
 
 const productId = route.params.id as string;
 
-const { data: product, isLoading, isError, error, refetch } = useQuery<Product | null>({
+const {
+  data: product,
+  isLoading,
+  isError,
+  error,
+  refetch,
+} = useQuery<Product | null>({
   queryKey: ["product", productId],
   queryFn: async () => {
     // maybeSingle: «не найдено» — это null, а не ошибка
@@ -69,10 +75,11 @@ function handleAddToCart(): void {
     <div class="container mx-auto px-4">
       <!-- Назад -->
       <button
-        class="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
+        type="button"
+        class="flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors"
         @click="router.back()"
       >
-        <ArrowLeft class="h-4 w-4" />
+        <ArrowLeft class="h-4 w-4" aria-hidden="true" />
         Назад
       </button>
 
@@ -112,7 +119,11 @@ function handleAddToCart(): void {
 
           <!-- Рейтинг -->
           <div class="flex items-center gap-1.5">
-            <div class="flex items-center gap-0.5">
+            <div
+              class="flex items-center gap-0.5"
+              role="img"
+              :aria-label="`Рейтинг ${product.rating.toFixed(1)} из 5`"
+            >
               <Star
                 v-for="i in 5"
                 :key="i"
@@ -124,7 +135,9 @@ function handleAddToCart(): void {
                 "
               />
             </div>
-            <span class="text-sm text-muted-foreground">{{ product.rating.toFixed(1) }}</span>
+            <span class="text-sm text-muted-foreground" aria-hidden="true">{{
+              product.rating.toFixed(1)
+            }}</span>
           </div>
 
           <!-- Описание -->
@@ -139,13 +152,15 @@ function handleAddToCart(): void {
           <div class="flex items-center gap-4 pt-2">
             <div>
               <p class="text-xs text-muted-foreground">Цена</p>
-              <p class="text-3xl font-extrabold" data-testid="product-price">{{ formatPrice(cartItem?.price ?? product.price) }}</p>
+              <p class="text-3xl font-extrabold" data-testid="product-price">
+                {{ formatPrice(cartItem?.price ?? product.price) }}
+              </p>
             </div>
             <button
               class="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-3 rounded-full transition-all duration-200 active:scale-95 text-base"
               @click="handleAddToCart"
             >
-              <ShoppingCart class="h-5 w-5" />
+              <ShoppingCart class="h-5 w-5" aria-hidden="true" />
               В корзину
             </button>
           </div>
@@ -167,9 +182,7 @@ function handleAddToCart(): void {
         title="Товар не найден"
         description="Возможно, его убрали из меню."
       >
-        <RouterLink to="/">
-          <Button>Вернуться в меню</Button>
-        </RouterLink>
+        <Button to="/">Вернуться в меню</Button>
       </StateMessage>
     </div>
   </div>

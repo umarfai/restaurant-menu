@@ -51,19 +51,27 @@ function clearFilters(): void {
 <template>
   <div class="space-y-4 p-4 rounded-lg border bg-card">
     <div class="relative">
-      <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-      <Input v-model="search" placeholder="Поиск товаров..." class="pl-9" />
+      <Search
+        aria-hidden="true"
+        class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+      />
+      <Input
+        v-model="search"
+        aria-label="Поиск товаров"
+        placeholder="Поиск товаров..."
+        class="pl-9"
+      />
     </div>
 
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <Select v-model="category">
+      <Select v-model="category" aria-label="Категория">
         <option value="">Все категории</option>
         <option value="Пицца">Пицца</option>
         <option value="Напитки">Напитки</option>
         <option value="Десерты">Десерты</option>
       </Select>
-      <Input v-model="minPrice" type="number" placeholder="Цена от, ₸" />
-      <Input v-model="maxPrice" type="number" placeholder="Цена до, ₸" />
+      <Input v-model="minPrice" aria-label="Цена от, ₸" type="number" placeholder="Цена от, ₸" />
+      <Input v-model="maxPrice" aria-label="Цена до, ₸" type="number" placeholder="Цена до, ₸" />
     </div>
 
     <Button
@@ -72,7 +80,7 @@ function clearFilters(): void {
       size="sm"
       @click="clearFilters"
     >
-      <X class="h-4 w-4 mr-1" />
+      <X class="h-4 w-4 mr-1" aria-hidden="true" />
       Сбросить фильтры
     </Button>
   </div>

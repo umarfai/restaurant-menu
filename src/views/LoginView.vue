@@ -58,16 +58,30 @@ const onSubmit = handleSubmit(async (values) => {
 
     <form class="space-y-4" @submit="onSubmit">
       <div class="space-y-2">
-        <label class="text-sm font-medium">Email</label>
-        <Input v-model="email" v-bind="emailProps" type="email" placeholder="you@example.com" />
+        <label for="login-email" class="text-sm font-medium">Email</label>
+        <Input
+          id="login-email"
+          v-model="email"
+          v-bind="emailProps"
+          type="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+        />
         <p v-if="errors.email" class="text-xs text-destructive">
           {{ errors.email }}
         </p>
       </div>
 
       <div class="space-y-2">
-        <label class="text-sm font-medium">Пароль</label>
-        <Input v-model="password" v-bind="passwordProps" type="password" placeholder="••••••" />
+        <label for="login-password" class="text-sm font-medium">Пароль</label>
+        <Input
+          id="login-password"
+          v-model="password"
+          v-bind="passwordProps"
+          type="password"
+          autocomplete="current-password"
+          placeholder="••••••"
+        />
         <p v-if="errors.password" class="text-xs text-destructive">
           {{ errors.password }}
         </p>

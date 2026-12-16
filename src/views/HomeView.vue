@@ -107,20 +107,25 @@ function selectCategory(cat: string): void {
 </script>
 
 <template>
-  <div
-    class="min-h-screen bg-background bg-glow-top"
-  >
+  <div class="min-h-screen bg-background bg-glow-top">
     <div class="mx-auto max-w-7xl px-4 pb-14 pt-4 md:px-6 lg:px-8">
+      <h1 class="sr-only">Меню</h1>
       <section v-if="storiesLoading || stories.length > 0" class="mt-5">
         <div class="mb-3 flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-strong">Stories</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-strong">
+              Stories
+            </p>
             <h2 class="text-base font-bold">Курируемые подборки</h2>
           </div>
         </div>
 
         <div v-if="storiesLoading" class="flex gap-4 overflow-hidden pb-3 md:gap-6">
-          <div v-for="i in 6" :key="i" class="flex w-20 flex-shrink-0 flex-col items-center gap-2 md:w-24">
+          <div
+            v-for="i in 6"
+            :key="i"
+            class="flex w-20 flex-shrink-0 flex-col items-center gap-2 md:w-24"
+          >
             <Skeleton class="h-20 w-20 rounded-full md:h-24 md:w-24" />
             <Skeleton class="h-3 w-14" />
           </div>
@@ -148,6 +153,7 @@ function selectCategory(cat: string): void {
 
       <div class="relative mt-6">
         <Search
+          aria-hidden="true"
           class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
         />
         <input
@@ -157,7 +163,7 @@ function selectCategory(cat: string): void {
           type="search"
           aria-label="Поиск по меню"
           placeholder="Найти любимый товар..."
-          class="w-full scroll-mt-24 rounded-full border border-border bg-card py-3 pl-10 pr-4 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30"
+          class="w-full scroll-mt-24 rounded-full border border-border bg-card py-3 pl-10 pr-4 text-sm outline-none transition focus:border-ring focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
 
@@ -171,8 +177,10 @@ function selectCategory(cat: string): void {
           <button
             v-for="cat in categoryTabs"
             :key="cat"
+            type="button"
             class="cat-nav-item min-h-11 flex-shrink-0"
             :class="{ active: activeCategory === cat }"
+            :aria-pressed="activeCategory === cat"
             @click="selectCategory(cat)"
           >
             {{ cat }}
@@ -180,7 +188,8 @@ function selectCategory(cat: string): void {
         </div>
       </nav>
 
-      <section class="mt-4">
+      <section class="mt-4" aria-labelledby="products-heading" :aria-busy="isLoading">
+        <h2 id="products-heading" class="sr-only">Товары</h2>
         <div v-if="isLoading" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <ProductCardSkeleton v-for="i in 8" :key="i" />
         </div>

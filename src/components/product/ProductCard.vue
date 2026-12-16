@@ -42,11 +42,17 @@ function getBadge(): { label: string; class: string } | null {
 
 <template>
   <div class="pizza-card group relative overflow-hidden">
-    <RouterLink :to="{ name: 'product', params: { id: product.id } }" class="block relative">
+    <!-- Дубль ссылки на картинке — мышью удобно, с клавиатуры пропускаем (есть ссылка-название) -->
+    <RouterLink
+      :to="{ name: 'product', params: { id: product.id } }"
+      class="block relative"
+      tabindex="-1"
+      aria-hidden="true"
+    >
       <div class="relative aspect-[4/3] overflow-hidden bg-secondary">
         <img
           :src="product.image_url || PLACEHOLDER_IMAGE"
-          :alt="product.name"
+          alt=""
           class="h-full w-full object-cover transition duration-500 group-hover:scale-110"
           loading="lazy"
         />
@@ -54,28 +60,31 @@ function getBadge(): { label: string; class: string } | null {
           class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
         />
       </div>
-
-      <span
-        v-if="getBadge()"
-        :class="[
-          'absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em]',
-          getBadge()!.class,
-        ]"
-      >
-        {{ getBadge()!.label }}
-      </span>
     </RouterLink>
+
+    <span
+      v-if="getBadge()"
+      :class="[
+        'absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em]',
+        getBadge()!.class,
+      ]"
+    >
+      {{ getBadge()!.label }}
+    </span>
 
     <div class="flex flex-1 flex-col gap-2 p-4">
       <div class="flex items-center justify-between gap-3">
-        <RouterLink :to="{ name: 'product', params: { id: product.id } }" class="block">
+        <RouterLink :to="{ name: 'product', params: { id: product.id } }" class="block rounded-sm">
           <h3
             class="text-sm font-extrabold leading-snug text-foreground transition hover:text-primary-strong"
           >
             {{ product.name }}
           </h3>
         </RouterLink>
-        <div class="rounded-full bg-accent px-2 py-1 text-[10px] font-semibold text-accent-foreground">
+        <div
+          class="rounded-full bg-accent px-2 py-1 text-[10px] font-semibold text-accent-foreground"
+          aria-hidden="true"
+        >
           <Sparkles class="h-3 w-3" />
         </div>
       </div>
@@ -93,12 +102,12 @@ function getBadge(): { label: string; class: string } | null {
         </div>
 
         <button
-          class="flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-[11px] font-bold text-primary-foreground shadow-md transition-all duration-200 hover:bg-primary/90 active:scale-95"
+          class="flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-[11px] font-bold text-primary-foreground shadow-md transition-all duration-200 hover:bg-primary/90 active:scale-95"
           :class="{ 'scale-95 opacity-75': adding }"
-          aria-label="В корзину"
+          :aria-label="`В корзину: ${product.name}`"
           @click.prevent="handleAddToCart"
         >
-          <ShoppingCart class="h-3.5 w-3.5" />
+          <ShoppingCart class="h-3.5 w-3.5" aria-hidden="true" />
           <span class="hidden sm:inline">В корзину</span>
         </button>
       </div>

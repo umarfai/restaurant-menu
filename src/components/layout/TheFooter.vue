@@ -21,24 +21,28 @@ const { siteSettings } = useWebsiteSettings();
           <div class="flex items-center gap-3 mt-4">
             <a
               href="#"
-              class="p-2 rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-colors"
+              aria-label="Instagram"
+              class="flex h-11 w-11 items-center justify-center rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-colors"
             >
-              <Instagram class="h-4 w-4" />
+              <Instagram class="h-4 w-4" aria-hidden="true" />
             </a>
             <a
               href="#"
-              class="p-2 rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-colors"
+              aria-label="Написать в мессенджер"
+              class="flex h-11 w-11 items-center justify-center rounded-full bg-secondary hover:bg-primary hover:text-primary-foreground transition-colors"
             >
-              <MessageCircle class="h-4 w-4" />
+              <MessageCircle class="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
         </div>
 
         <!-- Меню -->
         <div>
-          <h4 class="font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground">
+          <h2
+            class="font-sans font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground"
+          >
             Меню
-          </h4>
+          </h2>
           <ul class="space-y-2.5 text-sm">
             <li v-for="cat in ['Пиццы', 'Комбо', 'Закуски', 'Напитки', 'Десерты']" :key="cat">
               <RouterLink
@@ -52,9 +56,11 @@ const { siteSettings } = useWebsiteSettings();
 
         <!-- Аккаунт -->
         <div>
-          <h4 class="font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground">
+          <h2
+            class="font-sans font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground"
+          >
             Аккаунт
-          </h4>
+          </h2>
           <ul class="space-y-2.5 text-sm">
             <li>
               <RouterLink
@@ -82,23 +88,28 @@ const { siteSettings } = useWebsiteSettings();
 
         <!-- Контакты -->
         <div>
-          <h4 class="font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground">
+          <h2
+            class="font-sans font-semibold text-sm mb-4 uppercase tracking-wide text-muted-foreground"
+          >
             Контакты
-          </h4>
+          </h2>
           <ul class="space-y-3 text-sm text-muted-foreground">
             <li class="flex items-center gap-2">
-              <Phone class="h-4 w-4 text-primary-strong flex-shrink-0" />
+              <Phone class="h-4 w-4 text-primary-strong flex-shrink-0" aria-hidden="true" />
               {{ siteSettings.phone }}
             </li>
             <li class="flex items-center gap-2">
-              <MapPin class="h-4 w-4 text-primary-strong flex-shrink-0" />
+              <MapPin class="h-4 w-4 text-primary-strong flex-shrink-0" aria-hidden="true" />
               {{ siteSettings.address }}
             </li>
           </ul>
           <div
-            class="mt-4 inline-flex items-center gap-1.5 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 text-xs font-medium px-3 py-1.5 rounded-full"
+            class="mt-4 inline-flex items-center gap-1.5 bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-400 text-xs font-medium px-3 py-1.5 rounded-full"
           >
-            <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+            <span
+              class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"
+              aria-hidden="true"
+            ></span>
             Принимаем заказы 24/7
           </div>
         </div>

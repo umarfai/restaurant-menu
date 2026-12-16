@@ -12,8 +12,19 @@ useOrderStatusRealtime();
 <template>
   <!-- Снизу отступ под нижнюю панель на телефоне -->
   <div class="flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+    <!-- Для клавиатуры: первым Tab можно сразу перейти к содержимому -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+    >
+      Перейти к содержимому
+    </a>
     <TheHeader />
-    <main class="flex-1 container mx-auto px-4 py-6">
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="flex-1 container mx-auto px-4 py-6 focus:outline-none"
+    >
       <RouterView v-slot="{ Component }">
         <Transition
           enter-active-class="transition-opacity duration-200"

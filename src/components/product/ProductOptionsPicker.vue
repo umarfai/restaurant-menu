@@ -51,7 +51,7 @@ function toggleAddon(id: string): void {
           @click="selected = { ...selected, size: size.id }"
         >
           {{ size.name }}
-          <span v-if="size.note" class="text-xs opacity-70">{{ size.note }}</span>
+          <span v-if="size.note" class="text-xs">{{ size.note }}</span>
         </button>
       </div>
     </div>
@@ -89,7 +89,8 @@ function toggleAddon(id: string): void {
           <span class="text-xs text-muted-foreground">+{{ formatPrice(addon.price) }}</span>
           <Check
             v-if="selected.addons.includes(addon.id)"
-            class="absolute right-2 top-2 h-4 w-4 text-primary"
+            class="absolute right-2 top-2 h-4 w-4 text-primary-strong"
+            aria-hidden="true"
           />
         </button>
       </div>

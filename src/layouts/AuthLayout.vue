@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import Toaster from "@/components/ui/Toaster.vue";
-import { ShoppingCart } from "lucide-vue-next";
+import BrandLogo from "@/components/layout/BrandLogo.vue";
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-background p-4">
+  <main class="flex min-h-screen items-center justify-center bg-background p-4">
     <div class="w-full max-w-md space-y-6">
       <div class="text-center">
-        <RouterLink to="/" class="inline-flex items-center gap-2 text-2xl font-bold">
-          <ShoppingCart class="h-8 w-8 text-primary-strong" />
-          OnlineShop
+        <RouterLink to="/" class="inline-flex rounded-xl">
+          <BrandLogo />
+          <span class="sr-only">— на главную</span>
         </RouterLink>
       </div>
       <RouterView v-slot="{ Component }">
@@ -25,5 +25,5 @@ import { ShoppingCart } from "lucide-vue-next";
       </RouterView>
     </div>
     <Toaster />
-  </div>
+  </main>
 </template>

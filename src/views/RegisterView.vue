@@ -69,32 +69,54 @@ const onSubmit = handleSubmit(async (values) => {
 
     <form class="space-y-4" @submit="onSubmit">
       <div class="space-y-2">
-        <label class="text-sm font-medium">Имя</label>
-        <Input v-model="fullName" v-bind="fullNameProps" placeholder="Иван Иванов" />
+        <label for="register-name" class="text-sm font-medium">Имя</label>
+        <Input
+          id="register-name"
+          v-model="fullName"
+          v-bind="fullNameProps"
+          autocomplete="name"
+          placeholder="Иван Иванов"
+        />
         <p v-if="errors.full_name" class="text-xs text-destructive">
           {{ errors.full_name }}
         </p>
       </div>
 
       <div class="space-y-2">
-        <label class="text-sm font-medium">Email</label>
-        <Input v-model="email" v-bind="emailProps" type="email" placeholder="you@example.com" />
+        <label for="register-email" class="text-sm font-medium">Email</label>
+        <Input
+          id="register-email"
+          v-model="email"
+          v-bind="emailProps"
+          type="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+        />
         <p v-if="errors.email" class="text-xs text-destructive">
           {{ errors.email }}
         </p>
       </div>
 
       <div class="space-y-2">
-        <label class="text-sm font-medium">Пароль</label>
-        <Input v-model="password" v-bind="passwordProps" type="password" placeholder="••••••" />
+        <label for="register-password" class="text-sm font-medium">Пароль</label>
+        <Input
+          id="register-password"
+          v-model="password"
+          v-bind="passwordProps"
+          type="password"
+          autocomplete="new-password"
+          placeholder="••••••"
+        />
         <p v-if="errors.password" class="text-xs text-destructive">
           {{ errors.password }}
         </p>
       </div>
 
       <div class="space-y-2">
-        <label class="text-sm font-medium">Подтвердите пароль</label>
+        <label for="register-confirm" class="text-sm font-medium">Подтвердите пароль</label>
         <Input
+          id="register-confirm"
+          autocomplete="new-password"
           v-model="confirmPassword"
           v-bind="confirmPasswordProps"
           type="password"

@@ -7,7 +7,11 @@ const { toasts, dismiss } = useToast();
 
 <template>
   <Teleport to="body">
-    <div class="fixed bottom-20 right-4 z-50 flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)] md:bottom-4">
+    <div
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-20 right-4 z-50 flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)] md:bottom-4"
+    >
       <TransitionGroup
         enter-active-class="transition-all duration-300 ease-out"
         leave-active-class="transition-all duration-200 ease-in"
@@ -27,10 +31,12 @@ const { toasts, dismiss } = useToast();
           ]"
         >
           <button
+            type="button"
             class="absolute right-2 top-2 opacity-70 hover:opacity-100"
+            aria-label="Закрыть уведомление"
             @click="dismiss(t.id)"
           >
-            <X class="h-4 w-4" />
+            <X class="h-4 w-4" aria-hidden="true" />
           </button>
           <p class="font-semibold text-sm">{{ t.title }}</p>
           <p v-if="t.description" class="text-sm opacity-90 mt-1">

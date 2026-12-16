@@ -4,7 +4,6 @@ import { useAuth } from "@/composables/useAuth";
 import { formatPrice } from "@/lib/utils";
 import CartItems from "@/components/cart/CartItems.vue";
 import Button from "@/components/ui/Button.vue";
-import { RouterLink } from "vue-router";
 import { ShoppingBag, ArrowRight } from "lucide-vue-next";
 
 const { items, total } = useCart();
@@ -24,25 +23,19 @@ const { isAuthenticated } = useAuth();
       </div>
 
       <div class="flex flex-col-reverse gap-3 sm:flex-row">
-        <RouterLink to="/">
-          <Button variant="outline">
-            <ShoppingBag class="h-4 w-4 mr-2" />
-            Продолжить покупки
-          </Button>
-        </RouterLink>
+        <Button to="/" variant="outline">
+          <ShoppingBag class="h-4 w-4 mr-2" />
+          Продолжить покупки
+        </Button>
 
-        <RouterLink v-if="isAuthenticated" to="/checkout">
-          <Button>
-            Оформить заказ
-            <ArrowRight class="h-4 w-4 ml-2" />
-          </Button>
-        </RouterLink>
-        <RouterLink v-else to="/auth/login?redirect=/checkout">
-          <Button>
-            Войти для оформления
-            <ArrowRight class="h-4 w-4 ml-2" />
-          </Button>
-        </RouterLink>
+        <Button v-if="isAuthenticated" to="/checkout">
+          Оформить заказ
+          <ArrowRight class="h-4 w-4 ml-2" />
+        </Button>
+        <Button v-else to="/auth/login?redirect=/checkout">
+          Войти для оформления
+          <ArrowRight class="h-4 w-4 ml-2" />
+        </Button>
       </div>
     </div>
   </div>

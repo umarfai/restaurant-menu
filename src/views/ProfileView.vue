@@ -124,7 +124,10 @@ async function handleSave(): Promise<void> {
           <Package class="h-5 w-5" />
           Последние заказы
         </h2>
-        <RouterLink to="/orders" class="text-sm text-primary-strong flex items-center hover:underline">
+        <RouterLink
+          to="/orders"
+          class="text-sm text-primary-strong flex items-center hover:underline"
+        >
           Все заказы <ChevronRight class="h-4 w-4" />
         </RouterLink>
       </div>
@@ -145,9 +148,7 @@ async function handleSave(): Promise<void> {
         compact
         title="У вас пока нет заказов"
       >
-        <RouterLink to="/">
-          <Button>Перейти в меню</Button>
-        </RouterLink>
+        <Button to="/">Перейти в меню</Button>
       </StateMessage>
       <template v-else>
         <OrderCard v-for="order in recentOrders" :key="order.id" :order="order" />

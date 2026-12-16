@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { RouterLink } from "vue-router";
 import { useMyOrders } from "@/composables/useOrders";
 import { useToast } from "@/composables/useToast";
 import { getErrorMessage } from "@/lib/errors";
@@ -71,9 +70,7 @@ function handleCancel(): void {
       title="У вас пока нет заказов"
       description="Выберите пиццу в меню — заказ появится здесь."
     >
-      <RouterLink to="/">
-        <Button>Перейти в меню</Button>
-      </RouterLink>
+      <Button to="/">Перейти в меню</Button>
     </StateMessage>
 
     <ConfirmDialog

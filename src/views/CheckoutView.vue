@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue";
 import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import { z } from "zod";
-import { RouterLink, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 import { useCart } from "@/composables/useCart";
 import { useAuth } from "@/composables/useAuth";
 import { useToast } from "@/composables/useToast";
@@ -29,14 +29,14 @@ const slots = getDeliverySlots();
 
 const schema = toTypedSchema(
   z.object({
-      phone: z.string().refine((v) => normalizePhone(v) !== "", "Введите номер полностью"),
-      address: z.string().trim().min(5, "Укажите улицу, дом и квартиру").max(500),
-      /** "asap" или ISO-время слота */
-      delivery: z.string().min(1),
-      comment: z.string().max(500, "Не больше 500 символов"),
-      payment_method: z.enum(["card", "cash"]),
-      save_to_profile: z.boolean(),
-    }),
+    phone: z.string().refine((v) => normalizePhone(v) !== "", "Введите номер полностью"),
+    address: z.string().trim().min(5, "Укажите улицу, дом и квартиру").max(500),
+    /** "asap" или ISO-время слота */
+    delivery: z.string().min(1),
+    comment: z.string().max(500, "Не больше 500 символов"),
+    payment_method: z.enum(["card", "cash"]),
+    save_to_profile: z.boolean(),
+  }),
 );
 
 const { handleSubmit, errors, defineField, setFieldValue } = useForm({
@@ -129,9 +129,7 @@ const onSubmit = handleSubmit(async (values) => {
       title="Корзина пуста"
       description="Добавьте товары перед оформлением."
     >
-      <RouterLink to="/">
-        <Button>Перейти в меню</Button>
-      </RouterLink>
+      <Button to="/">Перейти в меню</Button>
     </StateMessage>
 
     <p
@@ -142,7 +140,11 @@ const onSubmit = handleSubmit(async (values) => {
       Ваш аккаунт заблокирован, оформить заказ нельзя. Свяжитесь с поддержкой.
     </p>
 
-    <form v-if="items.length" class="grid gap-3 md:gap-6 lg:grid-cols-[1fr_0.8fr]" @submit="onSubmit">
+    <form
+      v-if="items.length"
+      class="grid gap-3 md:gap-6 lg:grid-cols-[1fr_0.8fr]"
+      @submit="onSubmit"
+    >
       <section
         class="space-y-3 rounded-panel border border-border bg-card p-3 shadow-sm md:space-y-4 md:p-5"
       >
