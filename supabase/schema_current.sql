@@ -122,7 +122,7 @@ create policy "Website settings: admin write" on public.website_settings
 -- ── product_options ────────────────────────────────────────
 -- Опции товара (UX-3): размер (множитель цены), тесто, добавки (доплата).
 create table public.product_options (
-  id          text        primary key,                 -- код опции: size-large, dough-thin, addon-bacon
+  id          text        primary key,                 -- код опции: size-large, dough-thin, addon-beef
   kind        text        not null check (kind in ('size', 'dough', 'addon')),
   name        text        not null,
   note        text        not null default '',          -- подсказка: "30 см"
@@ -620,7 +620,7 @@ begin
     v_unit := round(v_product.price * v_size_mult)::integer
               + v_size_price + v_dough_price + v_addon_sum;
 
-    -- Подписи опций для истории заказов: ["Большая 35 см", "Тонкое тесто", "+ Бекон"]
+    -- Подписи опций для истории заказов: ["Большая 35 см", "Тонкое тесто", "+ Говядина халяль"]
     v_labels := '[]'::jsonb;
     if v_size_id is not null then
       v_labels := v_labels || to_jsonb(v_size_label);

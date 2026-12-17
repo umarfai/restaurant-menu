@@ -2,14 +2,17 @@ import { test, expect } from "@playwright/test";
 import { productCards } from "./helpers";
 
 test("главная: товары загружаются, фильтр по категории работает", async ({ page }) => {
+  // Ответ БД по категории: все товары на странице из неё. Слушаем с самого
+  // начала — главная заранее подгружает категории в фоне
+  const responsePromise = page.waitForResponse(
+    (r) =>
+      r.url().includes("/rest/v1/products") &&
+      r.url().includes(`category=eq.${encodeURIComponent("Напитки")}`),
+  );
   await page.goto("/");
   await expect(productCards(page).first()).toBeVisible();
 
   const tab = page.locator(".cat-nav-item", { hasText: /^\s*Напитки\s*$/ });
-  // Ответ БД по категории: все товары на странице из неё
-  const responsePromise = page.waitForResponse(
-    (r) => r.url().includes("/rest/v1/products") && r.url().includes("category=eq."),
-  );
   await tab.click();
   const response = await responsePromise;
 

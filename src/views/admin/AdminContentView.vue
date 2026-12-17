@@ -3,6 +3,8 @@ import { reactive, ref, watch } from "vue";
 import Button from "@/components/ui/Button.vue";
 import Card from "@/components/ui/Card.vue";
 import Input from "@/components/ui/Input.vue";
+import Select from "@/components/ui/Select.vue";
+import { useAdminCategories } from "@/composables/useAdminCategories";
 import Textarea from "@/components/ui/Textarea.vue";
 import ImageUpload from "@/components/admin/ImageUpload.vue";
 import { fallbackToOriginal, imageVariantUrl } from "@/lib/imageUpload";
@@ -21,8 +23,12 @@ const {
   addStory,
   removeStory,
 } = useAdminStories();
-const { settings, isError: settingsError, refetch: refetchSettings, saveSetting } =
-  useAdminSettings();
+const {
+  settings,
+  isError: settingsError,
+  refetch: refetchSettings,
+  saveSetting,
+} = useAdminSettings();
 
 // Удаление story — только после подтверждения
 const storyToDelete = ref<{ id: string; title: string } | null>(null);
@@ -36,6 +42,9 @@ function askRemove(s: { id: string; title: string }): void {
 function confirmRemove(): void {
   if (storyToDelete.value) removeStory(storyToDelete.value.id);
 }
+
+// Категории для story — из той же таблицы, что вкладки каталога
+const { categories } = useAdminCategories();
 
 const emptyStory = (): StoryInput => ({ title: "", subtitle: "", image: "", category: "Пиццы" });
 const story = reactive(emptyStory());
@@ -79,7 +88,11 @@ watch(
           </div>
           <div class="space-y-2">
             <label class="text-sm font-medium" for="story-category">Категория</label>
-            <Input id="story-category" v-model="story.category" placeholder="Пиццы" />
+            <Select id="story-category" v-model="story.category">
+              <option v-for="cat in categories ?? []" :key="cat.id" :value="cat.name">
+                {{ cat.name }}
+              </option>
+            </Select>
           </div>
           <Button @click="submitStory">
             <Plus class="mr-2 h-4 w-4" />

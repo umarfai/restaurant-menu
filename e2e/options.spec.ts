@@ -20,7 +20,7 @@ async function shownPrice(page: Page): Promise<number> {
   return Number(text.replace(/\D/g, ""));
 }
 
-/** Одна пицца в двух вариантах: маленькая и большая на тонком тесте с беконом */
+/** Одна пицца в двух вариантах: маленькая и большая на тонком тесте с говядиной */
 async function addTwoVariants(page: Page): Promise<string> {
   const name = await openFirstPizza(page);
   const sizes = page.getByRole("radiogroup", { name: "Размер" });
@@ -34,7 +34,7 @@ async function addTwoVariants(page: Page): Promise<string> {
   expect(large).toBeGreaterThan(small);
 
   await page.getByRole("radiogroup", { name: "Тесто" }).getByRole("radio", { name: "Тонкое" }).click();
-  await page.getByRole("button", { name: /Бекон/ }).click();
+  await page.getByRole("button", { name: /Говядина/ }).click();
   // Цена пересчитывается сразу
   await expect.poll(() => shownPrice(page)).toBeGreaterThan(large);
   await page.getByRole("button", { name: "В корзину" }).click();
@@ -48,7 +48,7 @@ test("одна пицца в двух размерах — две строки �
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText("Маленькая");
   await expect(rows.nth(1)).toContainText("Большая");
-  await expect(rows.nth(1)).toContainText("+ Бекон");
+  await expect(rows.nth(1)).toContainText("+ Говядина халяль");
 });
 
 test.describe("покупатель", () => {
@@ -68,7 +68,7 @@ test.describe("покупатель", () => {
     const address = await placeOrder(page);
     const card = orderCard(page, address);
     await expect(card).toContainText("Большая");
-    await expect(card).toContainText("+ Бекон");
+    await expect(card).toContainText("+ Говядина халяль");
     const orderTotal = (await card.getByText("Итого").locator("..").innerText()).replace(
       /\D/g,
       "",

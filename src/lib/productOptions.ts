@@ -34,7 +34,7 @@ export function unitPrice(
   );
 }
 
-/** Подписи для корзины и заказа: "Большая 35 см", "Тонкое тесто", "+ Бекон" */
+/** Подписи для корзины и заказа: "Большая 35 см", "Тонкое тесто", "+ Говядина халяль" */
 export function optionLabels(options: ProductOption[], selected: SelectedOptions): string[] {
   const byId = (id?: string) => options.find((o) => o.id === id);
   const labels: string[] = [];

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { fallbackToOriginal, imageVariantUrl } from "@/lib/imageUpload";
+import { fallbackToOriginal, imageVariantUrl, thumbUrl } from "@/lib/imageUpload";
 import { ref, computed, watch, onMounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useQuery } from "@tanstack/vue-query";
-import { CATALOG_STALE_TIME, useProducts } from "@/composables/useProducts";
+import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import { CATALOG_STALE_TIME, prefetchProducts, useProducts } from "@/composables/useProducts";
 import ProductCard from "@/components/product/ProductCard.vue";
 import ProductCardSkeleton from "@/components/product/ProductCardSkeleton.vue";
 import { supabase } from "@/lib/supabaseClient";
@@ -66,16 +66,52 @@ const { data: storiesData, isLoading: storiesLoading } = useQuery({
 
 const stories = computed(() => storiesData.value ?? []);
 
-const filters = computed<Filters>(() => ({
-  search: searchQuery.value,
-  category: activeCategory.value === "Все" ? "" : activeCategory.value,
+const filtersFor = (category: string, search = ""): Filters => ({
+  search,
+  category: category === "Все" ? "" : category,
   brand: "",
   min_price: undefined,
   max_price: undefined,
-}));
+});
+const filters = computed<Filters>(() => filtersFor(activeCategory.value, searchQuery.value));
 
-const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, refetch } =
-  useProducts(filters);
+const {
+  data,
+  fetchNextPage,
+  hasNextPage,
+  isFetchingNextPage,
+  isLoading,
+  isError,
+  isPlaceholderData,
+  refetch,
+} = useProducts(filters);
+
+// Когда главная загрузилась, в фоне берём первые страницы всех категорий
+// и первые картинки — переключение вкладок становится мгновенным
+const queryClient = useQueryClient();
+let prefetched = false;
+watch(
+  () => !isLoading.value && !!categoryData.value?.length,
+  (ready) => {
+    if (!ready || prefetched) return;
+    prefetched = true;
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 300));
+    idle(() => {
+      for (const cat of categoryTabs.value) {
+        const f = filtersFor(cat);
+        prefetchProducts(queryClient, f).then(() => {
+          const cached = queryClient.getQueryData<{
+            pages: { products: { image_url: string }[] }[];
+          }>(["products", f]);
+          cached?.pages[0]?.products
+            .slice(0, 4)
+            .forEach((p) => (new Image().src = thumbUrl(p.image_url)));
+        });
+      }
+    });
+  },
+  { immediate: true },
+);
 
 const products = computed(() => data.value?.pages.flatMap((p) => p.products) ?? []);
 
@@ -126,17 +162,24 @@ function selectCategory(cat: string): void {
           <div
             v-for="i in 6"
             :key="i"
-            class="flex w-20 flex-shrink-0 flex-col items-center gap-2 md:w-24"
+            class="flex w-24 flex-shrink-0 flex-col items-center gap-2 md:w-28"
           >
-            <Skeleton class="h-20 w-20 rounded-full md:h-24 md:w-24" />
+            <Skeleton class="h-24 w-24 rounded-full md:h-28 md:w-28" />
             <Skeleton class="h-3 w-14" />
           </div>
         </div>
-        <div v-else class="flex gap-4 overflow-x-auto pb-3 md:gap-6">
+        <!-- Отступы внутри прокрутки: кружок при наведении увеличивается и не обрезается -->
+        <div
+          v-else
+          class="no-scrollbar -mx-2 flex gap-4 overflow-x-auto px-2 pb-3 pt-2 md:gap-6"
+          role="region"
+          aria-label="Stories"
+          tabindex="0"
+        >
           <div
             v-for="story in stories"
             :key="story.id"
-            class="flex w-20 flex-shrink-0 flex-col items-center gap-2 text-center md:w-24"
+            class="flex w-24 flex-shrink-0 flex-col items-center gap-2 text-center md:w-28"
             :title="story.subtitle"
           >
             <div
@@ -145,14 +188,14 @@ function selectCategory(cat: string): void {
               <img
                 :src="imageVariantUrl(story.image, 'small')"
                 :alt="story.title"
-                width="90"
-                height="90"
+                width="104"
+                height="104"
                 decoding="async"
                 @error="fallbackToOriginal($event, story.image)"
-                class="h-[74px] w-[74px] rounded-full border-[3px] border-background object-cover md:h-[90px] md:w-[90px]"
+                class="h-[84px] w-[84px] rounded-full border-[3px] border-background object-cover md:h-[104px] md:w-[104px]"
               />
             </div>
-            <div class="text-xs font-semibold leading-tight">{{ story.title }}</div>
+            <div class="text-xs font-semibold leading-tight md:text-sm">{{ story.title }}</div>
           </div>
         </div>
       </section>
@@ -208,7 +251,10 @@ function selectCategory(cat: string): void {
         />
 
         <template v-else-if="products.length > 0">
-          <div class="grid grid-cols-2 gap-3 md:gap-4 sm:grid-cols-3 xl:grid-cols-4">
+          <div
+            class="grid grid-cols-2 gap-3 transition-opacity md:gap-4 sm:grid-cols-3 xl:grid-cols-4"
+            :class="{ 'opacity-60': isPlaceholderData }"
+          >
             <ProductCard
               v-for="(product, i) in products"
               :key="product.id"

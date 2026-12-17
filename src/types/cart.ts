@@ -11,7 +11,7 @@ export interface CartItem {
   quantity: number;
   /** Коды опций — уходят на сервер */
   options?: SelectedOptions;
-  /** Подписи опций для показа: "Большая 35 см", "+ Бекон" */
+  /** Подписи опций для показа: "Большая 35 см", "+ Говядина халяль" */
   option_labels?: string[];
 }
 

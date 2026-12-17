@@ -16,6 +16,11 @@ async function mockSiteSettings(page: Page, social: Record<string, string>): Pro
   });
 }
 
+// Подменённый запрос может ещё идти, когда тест закончился — снимаем подмену без ошибки
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
 function footer(page: Page) {
   return page.locator("footer");
 }
