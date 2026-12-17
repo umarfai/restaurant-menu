@@ -10,7 +10,12 @@ import { ShoppingCart, Sparkles } from "lucide-vue-next";
 import { computed, ref, useTemplateRef } from "vue";
 import { useIntersectionObserver } from "@vueuse/core";
 import { buildCartItem, useProductOptions } from "@/composables/useProductOptions";
-import { defaultSelection, optionsForCategory } from "@/lib/productOptions";
+import {
+  defaultSelection,
+  minPrice,
+  optionsForCategory,
+  sizesLabel,
+} from "@/lib/productOptions";
 
 const props = defineProps<{
   product: Product;
@@ -40,6 +45,9 @@ const adding = ref(false);
 // Быстрое добавление: опции по умолчанию (стандартный размер, традиционное тесто)
 const { data: allOptions } = useProductOptions();
 const options = computed(() => optionsForCategory(allOptions.value ?? [], props.product.category));
+// Цена «от» — самый дешёвый размер (тот же расчёт, что на странице товара)
+const fromPrice = computed(() => minPrice(props.product.price, options.value));
+const sizes = computed(() => sizesLabel(options.value));
 
 function handleAddToCart(): void {
   adding.value = true;
@@ -121,9 +129,21 @@ function getBadge(): { label: string; class: string } | null {
 
       <div class="mt-auto flex items-end justify-between gap-3 pt-2">
         <div class="flex flex-col">
-          <span class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">от</span>
-          <span class="text-lg font-black leading-none text-foreground">
-            {{ formatPrice(product.price) }}
+          <span
+            v-if="sizes"
+            class="mb-1 whitespace-nowrap text-[11px] font-medium text-muted-foreground"
+            data-testid="card-sizes"
+          >
+            {{ sizes }}
+          </span>
+          <span
+            class="whitespace-nowrap text-lg font-black leading-none text-foreground"
+            data-testid="card-price"
+          >
+            <template v-if="fromPrice !== null">
+              <span class="text-sm font-semibold">от</span> {{ formatPrice(fromPrice) }}
+            </template>
+            <template v-else>{{ formatPrice(product.price) }}</template>
           </span>
         </div>
 

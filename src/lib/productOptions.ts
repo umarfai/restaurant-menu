@@ -54,3 +54,28 @@ export function cartKey(productId: string, selected?: SelectedOptions): string {
   const addons = [...selected.addons].sort().join(",");
   return [productId, selected.size ?? "", selected.dough ?? "", addons].join("|");
 }
+
+/**
+ * Цена «от» для каталога: самый дешёвый размер с тестом по умолчанию, без добавок.
+ * Без размеров — null (показываем обычную цену).
+ */
+export function minPrice(basePrice: number, options: ProductOption[]): number | null {
+  const sizes = options.filter((o) => o.kind === "size");
+  if (!sizes.length) return null;
+  const { dough } = defaultSelection(options);
+  return Math.min(...sizes.map((s) => unitPrice(basePrice, options, { size: s.id, dough, addons: [] })));
+}
+
+/** Строка размеров для каталога: "25 / 30 / 35 см". Без размеров — пустая строка. */
+export function sizesLabel(options: ProductOption[]): string {
+  const notes = options
+    .filter((o) => o.kind === "size" && o.note)
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((o) => o.note.trim());
+  if (!notes.length) return "";
+  const unit = notes[0].match(/\s(\S+)$/)?.[1];
+  if (unit && notes.every((n) => n.endsWith(` ${unit}`))) {
+    return `${notes.map((n) => n.slice(0, -unit.length - 1)).join(" / ")} ${unit}`;
+  }
+  return notes.join(" / ");
+}
