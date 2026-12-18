@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { fallbackToOriginal, imageVariantUrl, thumbUrl } from "@/lib/imageUpload";
+import { thumbUrl } from "@/lib/imageUpload";
 import { ref, computed, watch, onMounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { CATALOG_STALE_TIME, prefetchProducts, useProducts } from "@/composables/useProducts";
 import ProductCard from "@/components/product/ProductCard.vue";
+import HomeStories from "@/components/home/HomeStories.vue";
 import ProductCardSkeleton from "@/components/product/ProductCardSkeleton.vue";
 import { supabase } from "@/lib/supabaseClient";
 import StateMessage from "@/components/ui/StateMessage.vue";
-import Skeleton from "@/components/ui/Skeleton.vue";
 import { Pizza, Search } from "lucide-vue-next";
 import type { ProductFilters as Filters } from "@/types";
 
@@ -41,30 +41,6 @@ const categoryTabs = computed(() => [
   "Все",
   ...(categoryData.value ?? []).map((item) => item.name),
 ]);
-
-const { data: storiesData, isLoading: storiesLoading } = useQuery({
-  queryKey: ["home-stories"],
-  queryFn: async () => {
-    const { data, error } = await supabase
-      .from("home_stories")
-      .select("*")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-    return (data ?? []) as Array<{
-      id: string;
-      title: string;
-      subtitle: string;
-      image: string;
-      category: string;
-    }>;
-  },
-  staleTime: CATALOG_STALE_TIME,
-});
-
-const stories = computed(() => storiesData.value ?? []);
 
 const filtersFor = (category: string, search = ""): Filters => ({
   search,
@@ -136,6 +112,13 @@ async function focusSearchIfNeeded(): Promise<void> {
 onMounted(focusSearchIfNeeded);
 watch(() => route.hash, focusSearchIfNeeded);
 
+// Кнопка в истории: открыть категорию и прокрутить к товарам
+async function openCategoryFromStory(cat: string): Promise<void> {
+  selectCategory(categoryTabs.value.includes(cat) ? cat : "Все");
+  await nextTick();
+  document.getElementById("products-heading")?.parentElement?.scrollIntoView({ block: "start" });
+}
+
 function selectCategory(cat: string): void {
   activeCategory.value = cat;
   router.replace({
@@ -148,57 +131,7 @@ function selectCategory(cat: string): void {
   <div class="min-h-screen bg-background bg-glow-top">
     <div class="mx-auto max-w-7xl px-4 pb-14 pt-4 md:px-6 lg:px-8">
       <h1 class="sr-only">Меню</h1>
-      <section v-if="storiesLoading || stories.length > 0" class="mt-5">
-        <div class="mb-3 flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-strong">
-              Stories
-            </p>
-            <h2 class="text-base font-bold">Курируемые подборки</h2>
-          </div>
-        </div>
-
-        <div v-if="storiesLoading" class="flex gap-4 overflow-hidden pb-3 md:gap-6">
-          <div
-            v-for="i in 6"
-            :key="i"
-            class="flex w-24 flex-shrink-0 flex-col items-center gap-2 md:w-28"
-          >
-            <Skeleton class="h-24 w-24 rounded-full md:h-28 md:w-28" />
-            <Skeleton class="h-3 w-14" />
-          </div>
-        </div>
-        <!-- Отступы внутри прокрутки: кружок при наведении увеличивается и не обрезается -->
-        <div
-          v-else
-          class="no-scrollbar -mx-2 flex gap-4 overflow-x-auto px-2 pb-3 pt-2 md:gap-6"
-          role="region"
-          aria-label="Stories"
-          tabindex="0"
-        >
-          <div
-            v-for="story in stories"
-            :key="story.id"
-            class="flex w-24 flex-shrink-0 flex-col items-center gap-2 text-center md:w-28"
-            :title="story.subtitle"
-          >
-            <div
-              class="rounded-full bg-gradient-to-tr from-primary-strong via-primary to-primary p-[3px] transition-transform duration-200 hover:scale-105"
-            >
-              <img
-                :src="imageVariantUrl(story.image, 'small')"
-                :alt="story.title"
-                width="104"
-                height="104"
-                decoding="async"
-                @error="fallbackToOriginal($event, story.image)"
-                class="h-[84px] w-[84px] rounded-full border-[3px] border-background object-cover md:h-[104px] md:w-[104px]"
-              />
-            </div>
-            <div class="text-xs font-semibold leading-tight md:text-sm">{{ story.title }}</div>
-          </div>
-        </div>
-      </section>
+      <HomeStories @select-category="openCategoryFromStory" />
 
       <div class="relative mt-6">
         <Search

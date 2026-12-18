@@ -7,21 +7,23 @@ const currentUser = ref<User | null>(null);
 const loading = ref(true);
 let initialized = false;
 
+/** Профиль из памяти (для защиты маршрутов без лишнего запроса). null — ещё не загружен. */
+export function getCachedUser(): User | null {
+  return currentUser.value;
+}
+
 export function useAuth() {
   const router = useRouter();
   const isAuthenticated = computed(() => !!currentUser.value);
   const isAdmin = computed(() => currentUser.value?.role === "admin");
 
-  async function fetchProfile(userId: string): Promise<void> {
+  async function fetchProfile(userId: string, email: string): Promise<void> {
     const { data } = await supabase.from("profiles").select("*").eq("id", userId).single();
 
     if (data) {
-      const {
-        data: { user: authUser },
-      } = await supabase.auth.getUser();
       currentUser.value = {
         id: data.id,
-        email: authUser?.email ?? "",
+        email,
         full_name: data.full_name,
         role: data.role,
         is_blocked: data.is_blocked ?? false,
@@ -42,13 +44,19 @@ export function useAuth() {
       data: { session },
     } = await supabase.auth.getSession();
     if (session?.user) {
-      await fetchProfile(session.user.id);
+      await fetchProfile(session.user.id, session.user.email ?? "");
     }
     loading.value = false;
 
-    supabase.auth.onAuthStateChange(async (event, session) => {
+    // Колбэк синхронный и ничего не ждёт: Supabase вызывает его под своей
+    // блокировкой, и вызов supabase внутри (запрос, getUser) ждал бы сам себя —
+    // авторизация зависала после возврата на вкладку (SIGNED_IN при фокусе).
+    // Профиль грузим уже после события и только если сменился пользователь.
+    supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" && session?.user) {
-        await fetchProfile(session.user.id);
+        const { id, email } = session.user;
+        if (currentUser.value?.id === id) return;
+        setTimeout(() => void fetchProfile(id, email ?? ""), 0);
       } else if (event === "SIGNED_OUT") {
         currentUser.value = null;
       }

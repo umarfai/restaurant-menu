@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
 import { supabase } from "@/lib/supabaseClient";
+import { getCachedUser } from "@/composables/useAuth";
 import { setPageMeta, SITE_DESCRIPTION } from "@/lib/seo";
 // Входные страницы (главная, товар) и общий layout — в основном чанке:
 // первый экран без лишнего шага загрузки
@@ -154,12 +155,19 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.requiresAdmin && session) {
-    const { data } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", session.user.id)
-      .single();
-    if (data?.role !== "admin") {
+    // Роль из уже загруженного профиля, иначе — запрос. Это только для UI:
+    // настоящая проверка прав — в БД (RLS)
+    const cached = getCachedUser();
+    let role = cached?.id === session.user.id ? cached.role : undefined;
+    if (!role) {
+      const { data } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", session.user.id)
+        .single();
+      role = data?.role;
+    }
+    if (role !== "admin") {
       return { name: "home" };
     }
   }
