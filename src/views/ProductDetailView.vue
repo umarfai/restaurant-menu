@@ -15,6 +15,7 @@ import type { Product, SelectedOptions } from "@/types";
 import { buildCartItem, useProductOptions } from "@/composables/useProductOptions";
 import { defaultSelection, optionsForCategory } from "@/lib/productOptions";
 import ProductOptionsPicker from "@/components/product/ProductOptionsPicker.vue";
+import PizzaSizeImage from "@/components/product/PizzaSizeImage.vue";
 import StateMessage from "@/components/ui/StateMessage.vue";
 import Button from "@/components/ui/Button.vue";
 import { ArrowLeft, Pizza, ShoppingCart, Star } from "lucide-vue-next";
@@ -65,6 +66,7 @@ const { data: allOptions } = useProductOptions();
 const options = computed(() =>
   product.value ? optionsForCategory(allOptions.value ?? [], product.value.category) : [],
 );
+const sizes = computed(() => options.value.filter((o) => o.kind === "size"));
 const selected = ref<SelectedOptions>({ addons: [] });
 watch(options, (list) => (selected.value = defaultSelection(list)), { immediate: true });
 
@@ -112,7 +114,15 @@ function handleAddToCart(): void {
       <div v-else-if="product" class="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
         <!-- Изображение -->
         <div class="relative">
+          <PizzaSizeImage
+            v-if="sizes.length"
+            :image="product.image_url"
+            :alt="product.name"
+            :sizes="sizes"
+            :selected-size="selected.size"
+          />
           <img
+            v-else
             :src="imageVariantUrl(product.image_url, 'medium')"
             :srcset="
               product.image_url
