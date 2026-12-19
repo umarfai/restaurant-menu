@@ -15,6 +15,15 @@ const sizes = computed(() => props.options.filter((o) => o.kind === "size"));
 const doughs = computed(() => props.options.filter((o) => o.kind === "dough"));
 const addons = computed(() => props.options.filter((o) => o.kind === "addon"));
 
+// Строка-итог над переключателями: «Маленькая 25 см, традиционное тесто»
+const summary = computed(() => {
+  const size = sizes.value.find((o) => o.id === selected.value.size);
+  const dough = doughs.value.find((o) => o.id === selected.value.dough);
+  return [size && `${size.name} ${size.note}`.trim(), dough && `${dough.name.toLowerCase()} тесто`]
+    .filter(Boolean)
+    .join(", ");
+});
+
 function toggleAddon(id: string): void {
   const has = selected.value.addons.includes(id);
   selected.value = {
@@ -26,43 +35,28 @@ function toggleAddon(id: string): void {
 
 <template>
   <div class="space-y-4">
-    <div v-if="sizes.length" class="space-y-2">
-      <p class="text-sm font-semibold">Размер</p>
-      <div
-        role="radiogroup"
-        aria-label="Размер"
-        class="grid gap-1 rounded-md bg-muted p-1"
-        :style="{ gridTemplateColumns: `repeat(${sizes.length}, minmax(0, 1fr))` }"
-      >
-        <button
-          v-for="size in sizes"
-          :key="size.id"
-          type="button"
-          role="radio"
-          :aria-checked="selected.size === size.id"
-          :class="
-            cn(
-              'flex min-h-11 flex-col items-center justify-center rounded-md px-2 py-1 text-sm font-medium transition-colors',
-              selected.size === size.id
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground',
-            )
-          "
-          @click="selected = { ...selected, size: size.id }"
-        >
-          {{ size.name }}
-          <span v-if="size.note" class="text-xs">{{ size.note }}</span>
-        </button>
-      </div>
-    </div>
-
-    <div v-if="doughs.length" class="space-y-2">
-      <p class="text-sm font-semibold">Тесто</p>
+    <div v-if="sizes.length || doughs.length" class="space-y-2">
+      <p v-if="summary" class="text-sm text-muted-foreground" data-testid="options-summary">
+        {{ summary }}
+      </p>
       <ChoiceGroup
+        v-if="sizes.length"
+        :model-value="selected.size"
+        :options="
+          sizes.map((s) => ({
+            value: s.id,
+            label: s.note || s.name,
+            ariaLabel: `${s.name} ${s.note}`.trim(),
+          }))
+        "
+        label="Размер"
+        @update:model-value="selected = { ...selected, size: $event }"
+      />
+      <ChoiceGroup
+        v-if="doughs.length"
         :model-value="selected.dough"
         :options="doughs.map((d) => ({ value: d.id, label: d.name }))"
         label="Тесто"
-        class="[&>button]:h-11"
         @update:model-value="selected = { ...selected, dough: $event }"
       />
     </div>
