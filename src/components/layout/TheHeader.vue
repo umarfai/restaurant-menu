@@ -5,7 +5,7 @@ import { useAuth } from "@/composables/useAuth";
 import { useCartStore } from "@/stores/cart";
 import { useThemeStore } from "@/stores/theme";
 import { useWebsiteSettings } from "@/composables/useWebsiteSettings";
-import { ShoppingCart, User, LogOut, Sun, Moon, ShieldCheck, Phone, MapPin } from "lucide-vue-next";
+import { ShoppingCart, User, LogOut, Sun, Moon, ShieldCheck, MapPin } from "lucide-vue-next";
 import { ref } from "vue";
 
 const { user, isAuthenticated, isAdmin, logout } = useAuth();
@@ -27,16 +27,6 @@ async function handleLogout(): Promise<void> {
 </script>
 
 <template>
-  <!-- Верхняя полоска — телефон -->
-  <div class="bg-primary text-primary-foreground text-xs py-1.5 hidden md:block">
-    <div class="container mx-auto px-4 flex items-center">
-      <a :href="`tel:${siteSettings.phone}`" class="flex items-center gap-1 hover:underline">
-        <Phone class="h-3 w-3" aria-hidden="true" />
-        {{ siteSettings.phone }}
-      </a>
-    </div>
-  </div>
-
   <!-- Основной хедер -->
   <header class="sticky top-0 z-40 w-full bg-card shadow-header">
     <div class="container mx-auto px-4 flex h-16 items-center gap-4">
