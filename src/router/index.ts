@@ -28,13 +28,15 @@ const routes: RouteRecordRaw[] = [
         name: "home",
         component: HomeView,
         meta: { description: SITE_DESCRIPTION },
-      },
-      {
-        path: "product/:id",
-        name: "product",
-        component: ProductDetailView,
-        meta: { title: "Товар" },
-        props: true,
+        // Товар — окно поверх меню (как у Dodo): за ним видна главная
+        children: [
+          {
+            path: "product/:id",
+            name: "product",
+            component: ProductDetailView,
+            meta: { title: "Товар" },
+          },
+        ],
       },
       {
         path: "cart",
@@ -135,9 +137,11 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior(to) {
+  scrollBehavior(to, from) {
     // Якорь (#search) — прокрутку делает сама страница после отрисовки
     if (to.hash) return false;
+    // Открытие и закрытие окна товара — меню остаётся на месте
+    if (to.name === "product" || (from.name === "product" && to.name === "home")) return false;
     return { top: 0 };
   },
 });

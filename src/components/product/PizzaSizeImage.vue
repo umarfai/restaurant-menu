@@ -19,8 +19,8 @@ function diameter(o: ProductOption): number {
   return Number.isFinite(cm) && cm > 0 ? cm : Math.sqrt(Number(o.multiplier)) * 30;
 }
 
-// Самый большой круг занимает 84% блока, остальные — пропорционально диаметру
-const MAX_SHARE = 84;
+// Самый большой круг занимает 92% блока, остальные — пропорционально диаметру
+const MAX_SHARE = 92;
 const maxCm = computed(() => Math.max(...props.sizes.map(diameter)));
 const rings = computed(() =>
   props.sizes
@@ -34,7 +34,7 @@ const pizzaShare = computed(
 
 <template>
   <div
-    class="relative aspect-square w-full overflow-hidden rounded-2xl bg-secondary"
+    class="relative aspect-square w-full"
     data-testid="pizza-size-image"
   >
     <!-- Точечные круги размеров (пунктир из круглых точек, как у Dodo) -->
@@ -57,7 +57,7 @@ const pizzaShare = computed(
     <img
       :src="imageVariantUrl(image, 'medium')"
       :srcset="image ? `${imageVariantUrl(image, 'medium')} 640w, ${imageUrl(image)} 1200w` : undefined"
-      sizes="(min-width: 768px) 50vw, calc(100vw - 4rem)"
+      sizes="(min-width: 768px) 520px, 100vw"
       :alt="alt"
       width="900"
       height="900"

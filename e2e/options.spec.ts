@@ -28,6 +28,16 @@ async function addTwoVariants(page: Page): Promise<string> {
   await sizes.getByRole("radio", { name: /Маленькая/ }).click();
   const small = await shownPrice(page);
   await page.getByRole("button", { name: "В корзину" }).click();
+  // Окно товара закрывается после добавления (как у Dodo) — открываем снова
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  await productCards(page)
+    .filter({ has: page.locator("h3", { hasText: new RegExp(`^\\s*${escaped}\\s*$`) }) })
+    .first()
+    .locator("a")
+    .first()
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
 
   await sizes.getByRole("radio", { name: /Большая/ }).click();
   const large = await shownPrice(page);

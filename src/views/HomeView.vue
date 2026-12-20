@@ -215,5 +215,7 @@ function selectCategory(cat: string): void {
         />
       </section>
     </div>
+    <!-- Окно товара (/product/:id) -->
+    <RouterView />
   </div>
 </template>
