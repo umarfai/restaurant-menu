@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { fallbackToOriginal, imageUrl, imageVariantUrl } from "@/lib/imageUpload";
+import { fallbackToOriginal, imageUrl, imageVariantUrl, isCutout } from "@/lib/imageUpload";
 import { loadFonts } from "@/lib/fonts";
 import type { ProductOption } from "@/types";
 
@@ -62,7 +62,12 @@ const pizzaShare = computed(
       width="900"
       height="900"
       fetchpriority="high"
-      class="absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full object-cover shadow-hero transition-[width] duration-500 ease-out motion-reduce:transition-none"
+      class="absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 transition-[width] duration-500 ease-out motion-reduce:transition-none"
+      :class="
+        isCutout(image)
+          ? 'object-contain drop-shadow-2xl'
+          : 'rounded-full object-cover shadow-hero'
+      "
       :style="{ width: `${pizzaShare}%` }"
       @load="loadFonts"
       @error="fallbackToOriginal($event, image)"

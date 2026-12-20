@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { fallbackToOriginal, imageVariantUrl } from "@/lib/imageUpload";
+import { fallbackToOriginal, imageVariantUrl, isCutout } from "@/lib/imageUpload";
 import { computed, ref, watch } from "vue";
 import Badge from "@/components/ui/Badge.vue";
 import Button from "@/components/ui/Button.vue";
@@ -122,7 +122,8 @@ function closeForm(): void {
           width="48"
           height="48"
           loading="lazy"
-          class="h-12 w-12 shrink-0 rounded object-cover"
+          class="h-12 w-12 shrink-0 rounded"
+          :class="isCutout(p.image_url) ? 'object-contain' : 'object-cover'"
           @error="fallbackToOriginal($event, p.image_url)"
         />
         <div class="min-w-0 flex-1">

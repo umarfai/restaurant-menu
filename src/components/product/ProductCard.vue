@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { fallbackToOriginal, thumbUrl } from "@/lib/imageUpload";
+import { fallbackToOriginal, isCutout, thumbUrl } from "@/lib/imageUpload";
 import { loadFonts } from "@/lib/fonts";
 import { RouterLink } from "vue-router";
 import type { Product } from "@/types";
@@ -83,7 +83,12 @@ function getBadge(): { label: string; class: string } | null {
           alt=""
           width="480"
           height="360"
-          class="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+          class="h-full w-full transition duration-500"
+          :class="
+            isCutout(product.image_url)
+              ? 'object-contain p-3 drop-shadow-xl group-hover:scale-105'
+              : 'object-cover group-hover:scale-110'
+          "
           :loading="priority ? 'eager' : 'lazy'"
           :fetchpriority="priority ? 'high' : 'low'"
           decoding="async"
@@ -91,6 +96,7 @@ function getBadge(): { label: string; class: string } | null {
           @error="fallbackToOriginal($event, product.image_url)"
         />
         <div
+          v-if="!isCutout(product.image_url)"
           class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
         />
       </div>

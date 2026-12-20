@@ -19,6 +19,14 @@ type ImageVariant = keyof typeof IMAGE_VARIANTS;
 /** Картинка-заглушка из public/, если у товара/story нет фото */
 export const PLACEHOLDER_IMAGE = "/placeholder-pizza.svg";
 
+/** Метка в имени файла: фото без фона (scripts/remove-backgrounds.mjs, PNG с прозрачностью) */
+export const CUTOUT_MARK = "-nobg";
+
+/** Фото без фона: показываем целиком, без обрезки кругом */
+export function isCutout(url: string | null | undefined): boolean {
+  return !!url && url.includes(`${CUTOUT_MARK}.`);
+}
+
 /** Картинка с нашего домена или из нашего Supabase Storage */
 export function isOwnImage(url: string): boolean {
   return url.startsWith("/") || url.startsWith(`${import.meta.env.VITE_SUPABASE_URL}/storage/`);
@@ -107,12 +115,32 @@ async function uploadBlob(path: string, blob: Blob): Promise<void> {
 }
 
 /** Сжимает и загружает файл и его уменьшенные копии в Storage, возвращает ссылку на оригинал */
+/** Есть ли в картинке прозрачные пиксели (фото без фона) */
+async function hasTransparency(file: Blob): Promise<boolean> {
+  if (file.type === "image/jpeg") return false;
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx?.drawImage(bitmap, 0, 0, 64, 64);
+  bitmap.close();
+  const data = ctx?.getImageData(0, 0, 64, 64).data ?? [];
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 250) return true;
+  return false;
+}
+
+/** Сжимает и загружает файл и его уменьшенные копии в Storage, возвращает ссылку на оригинал */
 export async function uploadImage(file: File, folder: string): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("Выберите файл изображения");
 
-  const blob = await compressImage(file);
-  const ext = blob.type === "image/webp" ? "webp" : "jpg";
-  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
+  // Фото без фона (PNG с прозрачностью) — метка в имени, на сайте без обрезки кругом
+  const cutout = await hasTransparency(file);
+  const compressed = await compressImage(file);
+  // JPEG (старый Safari без WebP) не умеет прозрачность — тогда оставляем исходный PNG
+  const blob = cutout && compressed.type !== "image/webp" ? file : compressed;
+  const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
+  const path = `${folder}/${crypto.randomUUID()}${cutout ? CUTOUT_MARK : ""}.${ext}`;
 
   await uploadBlob(path, blob);
   for (const { dir, width, quality } of Object.values(IMAGE_VARIANTS)) {

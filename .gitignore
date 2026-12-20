@@ -34,3 +34,6 @@ dist-ssr
 .env.test
 test-results/
 playwright-report/
+
+# Откат scripts/remove-backgrounds.mjs
+remove-backgrounds-rollback.json

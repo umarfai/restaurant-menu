@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { fallbackToOriginal, imageUrl, imageVariantUrl } from "@/lib/imageUpload";
+import { fallbackToOriginal, imageUrl, imageVariantUrl, isCutout } from "@/lib/imageUpload";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
@@ -162,7 +162,12 @@ function handleAddToCart(): void {
               width="900"
               height="900"
               fetchpriority="high"
-              class="aspect-square w-full max-w-[440px] rounded-3xl object-cover"
+              class="aspect-square w-full max-w-[440px]"
+              :class="
+                isCutout(product.image_url)
+                  ? 'object-contain drop-shadow-2xl'
+                  : 'rounded-3xl object-cover'
+              "
               @load="loadFonts"
               @error="fallbackToOriginal($event, product.image_url)"
             />
