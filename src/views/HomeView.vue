@@ -91,6 +91,17 @@ watch(
 
 const products = computed(() => data.value?.pages.flatMap((p) => p.products) ?? []);
 
+// Ключ сетки — категория, товары которой уже на экране: новые карточки
+// появляются с анимацией, когда пришли данные (пока грузятся — видны старые)
+const gridKey = ref(activeCategory.value);
+watch(
+  [isPlaceholderData, activeCategory],
+  ([placeholder]) => {
+    if (!placeholder) gridKey.value = activeCategory.value;
+  },
+  { immediate: true },
+);
+
 watch(
   () => route.query,
   (q) => {
@@ -170,7 +181,12 @@ function selectCategory(cat: string): void {
         </div>
       </nav>
 
-      <section class="mt-4" aria-labelledby="products-heading" :aria-busy="isLoading">
+      <!-- min-h: в короткой категории страница не укорачивается и экран не прыгает -->
+      <section
+        class="mt-4 min-h-screen"
+        aria-labelledby="products-heading"
+        :aria-busy="isLoading"
+      >
         <h2 id="products-heading" class="sr-only">Товары</h2>
         <div v-if="isLoading" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <ProductCardSkeleton v-for="i in 8" :key="i" />
@@ -184,13 +200,18 @@ function selectCategory(cat: string): void {
         />
 
         <template v-else-if="products.length > 0">
+          <!-- Смена категории: новые карточки выезжают снизу по очереди.
+               Без паузы между старыми и новыми — экран не прыгает -->
           <div
+            :key="gridKey"
             class="grid grid-cols-2 gap-3 transition-opacity md:gap-4 sm:grid-cols-3 xl:grid-cols-4"
             :class="{ 'opacity-60': isPlaceholderData }"
           >
             <ProductCard
               v-for="(product, i) in products"
               :key="product.id"
+              class="animate-card-in motion-reduce:animate-none"
+              :style="{ animationDelay: `${Math.min(i, 11) * 35}ms` }"
               :product="product"
               :priority="i < 2"
             />

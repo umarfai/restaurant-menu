@@ -70,6 +70,8 @@
       sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Браузер не сдвигает экран сам при смене содержимого (переключение категорий) */
+    overflow-anchor: none;
   }
 
   body {

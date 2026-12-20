@@ -142,6 +142,8 @@ const router = createRouter({
     if (to.hash) return false;
     // Открытие и закрытие окна товара — меню остаётся на месте
     if (to.name === "product" || (from.name === "product" && to.name === "home")) return false;
+    // Смена категории или поиска (меняется только ?query) — экран остаётся на месте
+    if (to.path === from.path) return false;
     return { top: 0 };
   },
 });

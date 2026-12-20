@@ -74,6 +74,10 @@ export default {
           "100%": { transform: "translateY(0)", opacity: "1" },
         },
         "fade-in": { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
+        "card-in": {
+          "0%": { opacity: "0", transform: "translateY(16px) scale(0.98)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
         "dialog-in": {
           "0%": { transform: "translateY(12px) scale(0.97)", opacity: "0" },
           "100%": { transform: "translateY(0) scale(1)", opacity: "1" },
@@ -82,6 +86,7 @@ export default {
       },
       animation: {
         "fade-in": "fade-in 0.2s ease-out",
+        "card-in": "card-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards",
         "dialog-in": "dialog-in 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
         "sheet-up": "sheet-up 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
         "cart-bounce": "cart-bounce 0.4s ease",
