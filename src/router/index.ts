@@ -36,13 +36,14 @@ const routes: RouteRecordRaw[] = [
             component: ProductDetailView,
             meta: { title: "Товар" },
           },
+          // Корзина — панель справа поверх меню (как у Dodo)
+          {
+            path: "cart",
+            name: "cart",
+            component: () => import("@/views/CartView.vue"),
+            meta: { title: "Корзина", description: "Ваша корзина в пиццерии «Печь & Сыр»: проверьте заказ и перейдите к оформлению." },
+          },
         ],
-      },
-      {
-        path: "cart",
-        name: "cart",
-        component: () => import("@/views/CartView.vue"),
-        meta: { title: "Корзина", description: "Ваша корзина в пиццерии «Печь & Сыр»: проверьте заказ и перейдите к оформлению." },
       },
       {
         path: "wishlist",
@@ -140,8 +141,10 @@ const router = createRouter({
   scrollBehavior(to, from) {
     // Якорь (#search) — прокрутку делает сама страница после отрисовки
     if (to.hash) return false;
-    // Открытие и закрытие окна товара — меню остаётся на месте
-    if (to.name === "product" || (from.name === "product" && to.name === "home")) return false;
+    // Открытие и закрытие окон поверх меню (товар, корзина) — меню остаётся на месте
+    const overlays = ["product", "cart"];
+    const isOverlay = (name: unknown) => overlays.includes(String(name ?? ""));
+    if (isOverlay(to.name) || (isOverlay(from.name) && to.name === "home")) return false;
     // Смена категории или поиска (меняется только ?query) — экран остаётся на месте
     if (to.path === from.path) return false;
     return { top: 0 };
